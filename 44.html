@@ -158,6 +158,32 @@ header{background:#fff;border-bottom:2px solid var(--line)}
 .sld img{transition:none;transform-origin:50% 50%;will-change:transform}
 .nv{position:absolute;top:calc(50% - 21px);z-index:4;width:42px;height:42px;border-radius:50%;background:#fff;border:2px solid var(--line);color:var(--tx);font-size:1.6rem;font-weight:900;line-height:1;display:none;place-items:center;box-shadow:0 4px 14px #14202b2e;cursor:pointer}.nv.l{left:10px}.nv.r{right:10px}.nv:disabled{opacity:.35;cursor:default}
 @media(hover:hover) and (pointer:fine){.nv{display:grid}}
+
+/* ===== categories carousel ===== */
+.cats{overflow:hidden;margin:0 -2px}
+.ctrack{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 2px 8px;-webkit-overflow-scrolling:touch}
+.ctrack::-webkit-scrollbar{display:none}
+.cat{flex:0 0 calc(50% - 6px);scroll-snap-align:start;position:relative;height:92px;border-radius:18px;overflow:hidden;border:2px solid var(--line);background:#fff;cursor:pointer;text-align:left;color:#fff}
+.cat img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.cat::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#000a,#0000 70%)}
+.cat span{position:absolute;left:10px;bottom:8px;z-index:2;font-weight:900;font-size:.9rem;line-height:1.1}
+.cat small{display:block;font-size:.65rem;font-weight:800;opacity:.85}
+.cat em{position:absolute;top:6px;right:8px;z-index:2;font-style:normal;font-size:1.1rem}
+.cat:active{transform:scale(.96)}.cat.cur{border-color:var(--red)}
+.hop .cat{animation:hop .75s cubic-bezier(.3,1.4,.5,1) both}
+.hop .cat:nth-child(2n){animation-delay:.09s}.hop .cat:nth-child(3n){animation-delay:.18s}
+@keyframes hop{0%{transform:translateY(0) rotate(0) scale(1)}35%{transform:translateY(-9px) rotate(-3deg) scale(1.06)}70%{transform:translateY(2px) rotate(1.5deg) scale(.98)}100%{transform:none}}
+/* ===== code popup ===== */
+#howm{position:fixed;inset:0;z-index:90;display:none;place-items:center;background:#14202b99;backdrop-filter:blur(6px);padding:18px}
+#howm.open{display:grid;animation:fade .2s both}
+.hbox{position:relative;width:100%;max-width:380px;background:#fff;border:2px solid var(--line);border-radius:24px;padding:22px 20px;animation:pop .3s cubic-bezier(.2,.9,.3,1.2) both}
+.hbox h3{font-size:1.15rem;font-weight:900;margin-bottom:12px}
+.hx{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:10px;border:2px solid var(--line);font-weight:900}
+.hcode{font-size:1.9rem;font-weight:900;letter-spacing:1px;text-align:center;color:var(--red);border:2px dashed var(--red);border-radius:14px;padding:10px;margin-bottom:10px}
+.hcopy{width:100%;background:var(--red);color:#fff;font-weight:900;padding:12px;border-radius:14px;margin-bottom:14px}
+.hbox ol{padding-left:20px;font-weight:700;font-size:.88rem;line-height:1.6;color:var(--tx2)}
+.hbox p{margin-top:12px;font-size:.84rem;font-weight:700;line-height:1.5}
+.desc{unicode-bidi:plaintext}
 </style></head>
 <body>
 <canvas id="bg"></canvas><div id="vig"></div><canvas id="snow"></canvas>
@@ -172,13 +198,13 @@ header{background:#fff;border-bottom:2px solid var(--line)}
     <button class="mbtn" id="mb" aria-label="Menu"><div><i></i><i></i><i></i></div></button>
   </div>
   <nav id="menu">
-    <a href="index.html">← Back to Wrapped</a>
+    <a href="Wrapped.html">← Back to Wrapped</a>
     <hr>
     <button data-f="all">🛍️ All products</button>
     <button data-f="sale">🎄 Christmas sale</button>
     <button data-f="limited">🔥 Limited drops</button>
     <hr>
-    <button id="how">🎁 How to order</button>
+    <button id="how">🎁 Code &amp; how to order</button>
     <a id="igLink" target="_blank" rel="noopener">📸 Instagram</a>
   </nav>
 </header>
@@ -191,56 +217,126 @@ header{background:#fff;border-bottom:2px solid var(--line)}
       <button id="copyCode">Copy</button>
     </div>
   </section>
-  <div class="sec"><b id="secT">All products</b><span id="secN"></span></div>
+  <div class="sec" style="margin-top:18px"><b>Categories</b><span>swipe →</span></div>
+  <div class="cats" id="cats"><div class="ctrack" id="ctrack"></div></div>
+  <div class="sec" id="secH"><b id="secT">All products</b><span id="secN"></span></div>
   <main class="grid" id="grid"></main>
   <div class="foot" id="foot"></div>
 </div>
 
 <div id="sheet"><div class="panel" id="panel"></div></div>
 <button class="close" id="close" aria-label="Close">✕</button>
+<div id="howm"><div class="hbox"><button class="hx" id="hx" aria-label="Close">✕</button><h3>🎁 Your discount code</h3><div class="hcode" id="hcode"></div><button class="hcopy" id="hcopy">Copy code</button><ol><li>Pick your product and tap <b>Order on Instagram</b>.</li><li>Send us the product name in the DM.</li><li>Say the code <b class="hc2"></b> to get <b class="hp"></b> off.</li></ol><p><b>The code is required for every order</b>, even when you order from this store, otherwise the discount can't be applied.</p></div></div>
 <div id="toast"></div>
 
 <script>
 /* ==========================================================================
-   ✏️  EDIT EVERYTHING HERE
+   ✏️  STORE MANAGEMENT: EDIT EVERYTHING HERE
+   ==========================================================================
+   HOW TO MANAGE PRODUCTS (one block per product below):
+     price     original price in IQD, number only (10000)
+     discount  % off.  Leave the line out  => uses STORE.defaultDiscount (20)
+                       discount: 0         => NO discount, regular price
+                       discount: 35        => 35% off
+     salePrice exact new price (optional, beats "discount")
+     badge     red tag on the picture, e.g. "Limited x3". "" = no tag.
+               Any badge containing the word "limited" shows in "Limited drops".
+     cat       category id from CATEGORIES (rings / necklaces / keychains / plush)
+     images    files in images/44store/  (first one = cover picture)
+     desc      text shown when the product is opened (the Instagram caption)
    ========================================================================== */
 const STORE = {
   name: "44 Store",
   instagram: "44store.4",                 // @handle  (opens instagram.com/<handle>)
   code: "HeavenX",                         // code people say when ordering
-  currency: "$",                           // shown before prices  (e.g. "$", "€", "EGP ")
-  currencyAfter: false,                    // true => 25$ instead of $25
-  defaultDiscount: 20,                     // % applied to every product that has no own "discount"
+  currency: " IQD",                        // shown next to prices
+  currencyAfter: true,                     // true => 10,000 IQD
+  defaultDiscount: 20,                     // % applied to every product without its own "discount"
   saleEnds: "2026-12-26T00:00:00",         // countdown target. "" hides the countdown
 };
 
-/* Each product:
-   id        unique id
-   name      shown title
-   price     ORIGINAL price (number)
-   discount  % off (optional, falls back to STORE.defaultDiscount). 0 = no discount
-   salePrice exact new price (optional, overrides discount)
-   badge     red top-right label, e.g. "Limited x3" (optional, "" = none)
-   images    files inside the images/ folder
-   desc      description text
-*/
 const PRODUCTS = [
   {
     id: "fluffy-star",
     name: "Fluffy Star Keychain",
-    price: 12,
+    cat: "plush",
+    price: 5000,                       // <- placeholder price (IQD), set your real one
     discount: 20,
-    badge: "Limited x3",
+    badge: "Limited x3",               // TEMPLATE: example "limited" tag. Edit it or set "" to remove
     images: ["images/Fluffy-star-1.jpg","images/Fluffy-star-2.jpg"],
     desc: "A super soft, squishy, cloud-white fluffy star with tiny sleepy eyes ⭐\nClips onto your bag, keys or pouch and instantly makes everything cuter.\n• Ultra-soft plush fur\n• Metal clasp + ring\n• Perfect Christmas gift 🎁"
-  }
-  /* ,{ id:"next", name:"Next product", price:20, discount:50, badge:"Limited x2", images:["images/next-1.jpg"], desc:"..." } */
+  },
+  { id:"dog-keychain", name:"Dog Keychain", cat:"plush", price:10000, badge:"",
+    images:["images/44store/dog-keychain-1.jpg", "images/44store/dog-keychain-2.jpg", "images/44store/dog-keychain-3.jpg", "images/44store/dog-keychain-4.jpg"],
+    desc:"🐶 Dog Keychain 🐶\n\nارقى جلب ممكن تشتروه بحياتكم ☝️🔥\nومن اهم مميزاته انه راح يجلب بيكم ويكون وياكم وين ما تروحون 🙏❤️\n\nالسعر 10.000 دينار عراقي\n\n🚚 يوجد توصيل لجميع محافظات العراق📢\n📥 للطلب مراسلة الصفحة 🙏" },
+  { id:"angry-and-sad", name:"Angry & Sad", cat:"plush", price:5000, badge:"",
+    images:["images/44store/angry-and-sad-1.jpg", "images/44store/angry-and-sad-2.jpg", "images/44store/angry-and-sad-3.jpg", "images/44store/angry-and-sad-4.jpg"],
+    desc:"Angry 😡 & Sad 😭\n\nالسعر 5.000 دينار عراقي\n\nيتوفر توصيل الى جميع محافظات العراق 🚚\nللطلب مراسلة الصفحة 📩" },
+  { id:"aesthetic-rings-set", name:"Aesthetic Rings Set", cat:"rings", price:10000, badge:"",
+    images:["images/44store/aesthetic-rings-set-1.jpg", "images/44store/aesthetic-rings-set-2.jpg", "images/44store/aesthetic-rings-set-3.jpg", "images/44store/aesthetic-rings-set-4.jpg"],
+    desc:"Aesthetic rings set 🔥✨\n\nسعر السيت 10.000 دينار عراقي\n\nيتوفر توصيل الى جميع محافظات العراق 🚚\nللطلب مراسلة الصفحة 📩" },
+  { id:"aesthetic-cool-ring-set", name:"Aesthetic & Cool Ring Set", cat:"rings", price:10000, badge:"",
+    images:["images/44store/aesthetic-cool-ring-set-1.jpg", "images/44store/aesthetic-cool-ring-set-2.jpg", "images/44store/aesthetic-cool-ring-set-3.jpg", "images/44store/aesthetic-cool-ring-set-4.jpg"],
+    desc:"Aesthetic & Cool ring set 🔥🔥☝️\n\nسعر السيت 10.000 دينار عراقي\n\nيتوفر توصيل الى جميع محافظات العراق 🚚\nللطلب مراسلة الصفحة 📩" },
+  { id:"ring-set", name:"Ring Set", cat:"rings", price:10000, badge:"",
+    images:["images/44store/ring-set-1.jpg", "images/44store/ring-set-2.jpg", "images/44store/ring-set-3.jpg", "images/44store/ring-set-4.jpg"],
+    desc:"Ring set 🥶🥶\n\nسعر السيت 10.000 دينار عراقي\n\nيتوفر توصيل الى جميع محافظات العراق 🚚\nللطلب مراسلة الصفحة 📩" },
+  { id:"flower-rings-set", name:"Flower Rings Set", cat:"rings", price:10000, badge:"",
+    images:["images/44store/flower-rings-set-1.jpg", "images/44store/flower-rings-set-2.jpg", "images/44store/flower-rings-set-3.jpg", "images/44store/flower-rings-set-4.jpg"],
+    desc:"Flower rings set 🌼 🌺\n\nسعر السيت 10.000 دينار عراقي\n\nيتوفر توصيل الى جميع محافظات العراق 🚚\nللطلب مراسلة الصفحة 📩" },
+  { id:"headphone-keychain", name:"Headphone Keychain", cat:"keychains", price:5000, badge:"",
+    images:["images/44store/headphone-keychain-1.jpg", "images/44store/headphone-keychain-2.jpg", "images/44store/headphone-keychain-3.jpg"],
+    desc:"Headphone keychain 🎧\nميدليات السماعات\nبالالوان (الاسود/الفضي)\n\nسعر الميدالية الواحدة 5.000 دينار عراقي\n\nيتوفر توصيل الى جميع محافظات العراق 🚚\nللطلب مراسلة الصفحة 📩" },
+  { id:"dice-keychain", name:"Dice Keychain", cat:"keychains", price:6000, badge:"",
+    images:["images/44store/dice-keychain-1.jpg", "images/44store/dice-keychain-2.jpg"],
+    desc:"Dice keychain 🎲\n\nميدالية النرد 🎲\n\nالسعر 6.000 دينار عراقي\n\nيتوفر توصيل الى جميع محافظات العراق 🚚\nللطلب مراسلة الصفحة 📩" },
+  { id:"heart-sword-necklace", name:"Heart & Sword Necklace", cat:"necklaces", price:5000, badge:"",
+    images:["images/44store/heart-sword-necklace-1.jpg", "images/44store/heart-sword-necklace-2.jpg", "images/44store/heart-sword-necklace-3.jpg"],
+    desc:"Heart & Sword Necklace ❤️🗡️\n\nقلادة القلب والسيف\n\nالسعر 5.000 دينار عراقي\n\nيتوفر توصيل الى جميع محافظات العراق 🚚\nللطلب مراسلة الصفحة 📩" },
+  { id:"cute-black-cat", name:"Cute Black Cat", cat:"plush", price:5000, badge:"",
+    images:["images/44store/cute-black-cat-1.jpg", "images/44store/cute-black-cat-2.jpg", "images/44store/cute-black-cat-3.jpg", "images/44store/cute-black-cat-4.jpg"],
+    desc:"Cute black cat 🐈‍⬛ 😸\n\nالسعر 5.000 دينار عراقي\n\nيتوفر توصيل الى جميع محافظات العراق 🚚\nللطلب مراسلة الصفحة 📩" },
+  { id:"black-ring-set", name:"Black Ring Set", cat:"rings", price:9000, badge:"",
+    images:["images/44store/black-ring-set-1.jpg", "images/44store/black-ring-set-2.jpg", "images/44store/black-ring-set-3.jpg"],
+    desc:"Black ring set 🖤\n\nسيت خواتم سوداء☝️🔥\n\nسعر السيت 9.000 دينار عراقي\n\nيتوفر توصيل الى جميع محافظات العراق 🚚\nللطلب مراسلة الصفحة 📩" },
+  { id:"black-ring-set-pirate", name:"Black Ring Set (Pirate)", cat:"rings", price:10000, badge:"",
+    images:["images/44store/black-ring-set-pirate-1.jpg", "images/44store/black-ring-set-pirate-2.jpg"],
+    desc:"Black ring set 🏴‍☠️🐜\n\nسيت خواتم سوداء 🔥\n\nسعر السيت 10.000 دينار عراقي\n\nيتوفر توصيل الى جميع محافظات العراق 🚚\nللطلب مراسلة الصفحة 📩" },
+  { id:"berserk-necklace", name:"BERSERK Necklace", cat:"necklaces", price:5000, badge:"",
+    images:["images/44store/berserk-necklace-1.jpg", "images/44store/berserk-necklace-2.jpg", "images/44store/berserk-necklace-3.jpg", "images/44store/berserk-necklace-4.jpg"],
+    desc:"BERSERK Necklace 💀🗡️\n\nالقلادة من انمي بيرزيرك 🔥\nمتوفرة الالوان (اسود/احمر)\n\nالسعر 5.000 دينار عراقي\n\nيتوفر توصيل الى جميع محافظات العراق 🚚\nللطلب مراسلة الصفحة 📩" },
+  { id:"butterfly-red-ring-set", name:"Butterfly Red Ring Set", cat:"rings", price:9000, badge:"",
+    images:["images/44store/butterfly-red-ring-set-1.jpg", "images/44store/butterfly-red-ring-set-2.jpg", "images/44store/butterfly-red-ring-set-3.jpg", "images/44store/butterfly-red-ring-set-4.jpg"],
+    desc:"Butterfly red ring Set 🥀🦋\n\nسعر السيت 9.000 دينار عراقي\n\nيتوفر توصيل الى جميع محافظات العراق 🚚\nللطلب مراسلة الصفحة 📩" },
+  { id:"red-rings-set", name:"Red Rings Set", cat:"rings", price:12000, badge:"",
+    images:["images/44store/red-rings-set-1.jpg", "images/44store/red-rings-set-2.jpg", "images/44store/red-rings-set-3.jpg"],
+    desc:"Red Rings set 🌹♦️\n\nسيت خواتم حمراء\n\nسعر السيت 12.000 دينار عراقي\n\nيتوفر توصيل الى جميع محافظات العراق 🚚\nللطلب مراسلة الصفحة 📩" },
+  { id:"red-heart-necklace", name:"Red Heart Necklace", cat:"necklaces", price:5000, badge:"",
+    images:["images/44store/red-heart-necklace-1.jpg", "images/44store/red-heart-necklace-2.jpg"],
+    desc:"Red Heart Necklace ❤️🥀\nقلادة القلب الاحمر\n\nالسعر 5.000 دينار عراقي\n\nيتوفر توصيل الى جميع محافظات العراق 🚚\nللطلب مراسلة الصفحة 📩" },
+  { id:"gothic-necklace", name:"Gothic Necklace", cat:"necklaces", price:5000, badge:"",
+    images:["images/44store/gothic-necklace-1.jpg", "images/44store/gothic-necklace-2.jpg", "images/44store/gothic-necklace-3.jpg"],
+    desc:"Gothic necklace ☝️💀\nقلادة غوثك\n\nالسعر 5.000\n\nيتوفر توصيل الى جميع محافظات العراق 🚚\nللطلب مراسلة الصفحة 📩" },
+  { id:"card-keychain", name:"Card Keychain", cat:"keychains", price:4000, badge:"",
+    images:["images/44store/card-keychain-1.jpg", "images/44store/card-keychain-2.jpg"],
+    desc:"Card keychain 🃏\nميدالية ورق مرصعة بكرستال باللون الاحمر ✨\n\nالسعر 4.000\n\nللطلب مراسلة الصفحة 📩" },
+  { id:"squeezy-chicken", name:"Cute Squeezy Chicken", cat:"plush", price:5000, badge:"",
+    images:["images/44store/squeezy-chicken-1.jpg", "images/44store/squeezy-chicken-2.jpg", "images/44store/squeezy-chicken-3.jpg"],
+    desc:"Cute Squeezy chicken 🐓\nدجاجة لتقليل الضغط من الامتحانات والتوتر\nمفيدة جدا لطب المجتمع.\n\nالسعر 5.000IQD\n\nللطلب مراسلة الصفحة 📩" }
+];
+
+/* Categories shown as the sliding boxes. id must match "cat" of the products. */
+const CATEGORIES = [
+  { id:"rings",     name:"Rings",     icon:"💍" },
+  { id:"necklaces", name:"Necklaces", icon:"📿" },
+  { id:"keychains", name:"Keychains", icon:"🗝️" },
+  { id:"plush",     name:"Cute Plush",icon:"🧸" },
 ];
 /* ========================================================================== */
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const money=n=>{n=Math.round(n*100)/100;const t=Number.isInteger(n)?n:n.toFixed(2);return STORE.currencyAfter?t+STORE.currency.trim():STORE.currency+t};
+const money=n=>{const t=Math.round(n).toLocaleString('en-US');return STORE.currencyAfter?t+STORE.currency:STORE.currency+t};
 const IG='https://www.instagram.com/'+STORE.instagram;
 function calc(p){
   const d=p.discount!=null?p.discount:STORE.defaultDiscount;
@@ -271,15 +367,16 @@ $('#foot').innerHTML=`Orders happen on Instagram · <a href="${IG}" target="_bla
 
 /* ---------- grid + search + filters ---------- */
 let state={q:'',f:'all'};
-const FNAME={all:'All products',sale:'Christmas sale',limited:'Limited drops'};
+const FNAME={all:'All products',sale:'Christmas sale',limited:'Limited drops'};CATEGORIES.forEach(c=>FNAME['cat:'+c.id]=c.name);
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.1});
 function build(){
   const g=$('#grid');
   const list=PRODUCTS.map((p,i)=>({p,i})).filter(({p})=>{
     const q=state.q.trim().toLowerCase();
-    if(q&&!(p.name+' '+(p.desc||'')+' '+(p.badge||'')).toLowerCase().includes(q))return false;
+    if(q&&!(p.name+' '+(p.desc||'')+' '+(p.badge||'')+' '+(p.cat||'')).toLowerCase().includes(q))return false;
     if(state.f==='sale'&&!calc(p).has)return false;
     if(state.f==='limited'&&!/limited/i.test(p.badge||''))return false;
+    if(state.f.startsWith('cat:')&&p.cat!==state.f.slice(4))return false;
     return true;
   });
   $('#secT').textContent=FNAME[state.f];
@@ -297,7 +394,7 @@ function build(){
       </div>
     </article>`}).join('')
     +(!list.length?`<div class="none">Nothing found 🔍<br>Try another word</div>`:'')
-    +(list.length&&list.length%2&&state.f==='all'&&!state.q?`<div class="card soon in"><div><b>🎁</b>More drops<br>coming soon</div></div>`:'');
+
   g.querySelectorAll('.card:not(.in)').forEach(c=>io.observe(c));
 }
 build();
@@ -309,9 +406,9 @@ const menu=$('#menu'),mb=$('#mb');
 function setMenu(o){menu.classList.toggle('open',o);mb.classList.toggle('on',o)}
 mb.onclick=e=>{e.stopPropagation();setMenu(!menu.classList.contains('open'))};
 document.addEventListener('click',e=>{if(!menu.contains(e.target))setMenu(false)});
-function markMenu(){menu.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('cur',b.dataset.f===state.f))}
+function markMenu(){menu.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('cur',b.dataset.f===state.f));document.querySelectorAll('.cat').forEach(x=>x.classList.toggle('cur',state.f==='cat:'+x.dataset.c))}
 menu.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{state.f=b.dataset.f;markMenu();build();setMenu(false);$('#secT').scrollIntoView({behavior:'smooth',block:'start'})});
-$('#how').onclick=()=>{setMenu(false);scrollTo({top:0,behavior:'smooth'});const s=$('#strip');s.classList.remove('flash');void s.offsetWidth;s.classList.add('flash')};
+
 markMenu();
 
 /* ---------- detail sheet ---------- */
@@ -334,8 +431,8 @@ function openSheet(i){
         <div class="pr">${c.has?`<span class="old">${money(p.price)}</span><div class="sale lg">${money(c.sale)}</div>`:`<div class="reg">${money(p.price)}</div>`}</div>
       </div>
       <div class="chips">${c.has?`<span class="chip">${c.pct}% off</span>`:''}${p.badge?`<span class="chip g">${esc(p.badge)}</span>`:''}</div>
-      <p class="desc">${esc(p.desc)}</p>
-      <div class="how">🎁 Message us on Instagram and say the code <b>${esc(STORE.code)}</b> to get your community discount.</div>
+      <p class="desc" dir="auto">${esc(p.desc)}</p>
+      <div class="how">🎁 Message us on Instagram and say the code <b>${esc(STORE.code)}</b> to get your discount. The code is required for every order, including orders from this store.</div>
       <a class="order" id="order" href="${IG}" target="_blank" rel="noopener">${igSvg}Order on Instagram</a>
     </div>`;
   sheet.classList.add('open');document.body.classList.add('lock');sheet.scrollTop=0;
@@ -391,7 +488,28 @@ function stopAuto(){autoStopped=true;clearTimeout(autoTimer)}
 function closeSheet(){stopAuto();sheet.classList.remove('open');document.body.classList.remove('lock')}
 $('#close').onclick=closeSheet;
 sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
-addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();setMenu(false)}if(sheet.classList.contains('open')&&$('#pv')){if(e.key==='ArrowLeft')$('#pv').click();if(e.key==='ArrowRight')$('#nx').click()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();setMenu(false);hm.classList.remove('open')}if(sheet.classList.contains('open')&&$('#pv')){if(e.key==='ArrowLeft')$('#pv').click();if(e.key==='ArrowRight')$('#nx').click()}});
+
+
+/* ---------- categories carousel: slides 2 boxes at a time, stops when the user touches it ---------- */
+(function(){
+  const tr=$('#ctrack');
+  tr.innerHTML=CATEGORIES.map(c=>{const ps=PRODUCTS.filter(p=>p.cat===c.id);if(!ps.length)return '';
+    return `<button class="cat" data-c="${c.id}"><img src="${esc(ps[0].images[0])}" alt="" loading="lazy" onerror="this.remove()"><em>${c.icon||''}</em><span>${esc(c.name)}<small>${ps.length} item${ps.length>1?'s':''}</small></span></button>`}).join('');
+  tr.onclick=e=>{const b=e.target.closest('.cat');if(!b)return;const on=state.f==='cat:'+b.dataset.c;state.f=on?'all':'cat:'+b.dataset.c;
+    tr.querySelectorAll('.cat').forEach(x=>x.classList.toggle('cur',state.f==='cat:'+x.dataset.c));markMenu();build();$('#secH').scrollIntoView({behavior:'smooth',block:'start'})};
+  let stop=false,t;const halt=()=>{stop=true;clearInterval(t)};
+  ['pointerdown','touchstart','wheel','keydown'].forEach(ev=>tr.addEventListener(ev,halt,{passive:true,once:true}));
+  t=setInterval(()=>{if(stop)return;const step=tr.clientWidth+12,end=tr.scrollWidth-tr.clientWidth-4;
+    tr.classList.remove('hop');void tr.offsetWidth;tr.classList.add('hop');
+    tr.scrollTo({left:tr.scrollLeft>=end?0:tr.scrollLeft+step,behavior:'smooth'})},3200);
+})();
+/* ---------- code popup ---------- */
+const hm=$('#howm');
+function openHow(){const d=STORE.defaultDiscount;$('#hcode').textContent=STORE.code;hm.querySelector('.hc2').textContent=STORE.code;hm.querySelector('.hp').textContent=d+'%';hm.classList.add('open')}
+$('#how').onclick=()=>{setMenu(false);openHow()};
+$('#hx').onclick=()=>hm.classList.remove('open');hm.onclick=e=>{if(e.target===hm)hm.classList.remove('open')};
+$('#hcopy').onclick=()=>copy(STORE.code,'Code '+STORE.code+' copied ✨');
 
 /* ---------- copy + toast ---------- */
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2400)}
