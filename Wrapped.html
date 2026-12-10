@@ -283,7 +283,7 @@ $('#lt').textContent=D.name;$('#go').textContent=D.y;$('#go').onclick=()=>play('
 
 /* ===== HUB CONFIG ===== */
 const BOT='YOUR_BOT_USERNAME';
-const CHANNELS=[/* {name:'Channel name',img:'images/channels/slug.jpg',url:'channels/slug.html'} */];
+const CHANNELS=[{name:"Chaos",img:'images/chaos/logo.jpg',url:'chaos.html'},/* {name:'Channel name',img:'images/channels/slug.jpg',url:'channels/slug.html'} */];
 const ST0={currency:'$',currencyAfter:false,defaultDiscount:20},PR0=[{name:'Fluffy Star Keychain',price:12,discount:20,images:['images/Fluffy-star-1.jpg','images/Fluffy-star-2.jpg']}];
 let ST=ST0,PRD=PR0,prTimer;
 const dataP=fetch('44.html').then(r=>r.text()).then(t=>{const q=(re)=>new Function('return '+t.match(re)[1])();ST=q(/const STORE\s*=\s*(\{[\s\S]*?\n\});/);PRD=q(/const PRODUCTS\s*=\s*(\[[\s\S]*?\n\]);/)}).catch(()=>{});
