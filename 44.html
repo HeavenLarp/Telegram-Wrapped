@@ -326,12 +326,12 @@ const PRODUCTS = [
     images:["images/squeezy-chicken-1.jpg", "images/squeezy-chicken-2.jpg", "images/squeezy-chicken-3.jpg"],
     desc:"Cute Squeezy chicken 🐓\nدجاجة لتقليل الضغط من الامتحانات والتوتر\nمفيدة جدا لطب المجتمع.\n\nالسعر 5.000IQD\n\nللطلب مراسلة الصفحة 📩" },
   // SOLD OUT: shown at the end of the list, greyed out, with a SOLD stamp. Delete sold:true to put it back on sale.
-  { id:"dice-keychain", name:"Dice Keychain", cat:"keychains", price:6000, sold:true, badge:"",
-    images:["images/44store/dice-keychain-1.jpg", "images/44store/dice-keychain-2.jpg"],
+  { id:"dice-keychain", name:"Dice Keychain", cat:"keychains", price:6000, discount:20, sold:true, badge:"",
+    images:["images/dice-keychain-1.jpg", "images/dice-keychain-2.jpg"],
     desc:"Dice keychain 🎲\n\nميدالية النرد 🎲\n\nالسعر 6.000 دينار عراقي\n\nيتوفر توصيل الى جميع محافظات العراق 🚚\nللطلب مراسلة الصفحة 📩" },
   // SOLD OUT: shown at the end of the list, greyed out, with a SOLD stamp. Delete sold:true to put it back on sale.
-  { id:"black-ring-set-pirate", name:"Black Ring Set (Pirate)", cat:"rings", price:10000, sold:true, badge:"",
-    images:["images/44store/black-ring-set-pirate-1.jpg", "images/44store/black-ring-set-pirate-2.jpg"],
+  { id:"black-ring-set-plain", name:"Black Ring Set (Plain)", cat:"rings", price:10000, discount:20, sold:true, badge:"",
+    images:["images/black-ring-set-plain-1.jpg", "images/black-ring-set-plain-2.jpg"],
     desc:"Black ring set 🏴‍☠️🐜\n\nسيت خواتم سوداء 🔥\n\nسعر السيت 10.000 دينار عراقي\n\nيتوفر توصيل الى جميع محافظات العراق 🚚\nللطلب مراسلة الصفحة 📩" }
 ];
 
@@ -353,7 +353,7 @@ function calc(p){
   const d=p.discount!=null?p.discount:STORE.defaultDiscount;
   const sale=p.salePrice!=null?p.salePrice:p.price*(1-d/100);
   const pct=p.salePrice!=null?Math.round((1-p.salePrice/p.price)*100):d;
-  return {sale,pct,has:!p.sold&&pct>0&&sale<p.price};
+  return {sale,pct,has:pct>0&&sale<p.price};
 }
 
 /* ---------- static bits ---------- */
@@ -385,7 +385,7 @@ function build(){
   const list=PRODUCTS.map((p,i)=>({p,i})).sort((a,b)=>(!!a.p.sold)-(!!b.p.sold)||a.i-b.i).filter(({p})=>{
     const q=state.q.trim().toLowerCase();
     if(q&&!(p.name+' '+(p.desc||'')+' '+(p.badge||'')+' '+(p.cat||'')).toLowerCase().includes(q))return false;
-    if(state.f==='sale'&&!calc(p).has)return false;
+    if(state.f==='sale'&&(p.sold||!calc(p).has))return false;
     if(state.f==='limited'&&(p.sold||!/limited/i.test(p.badge||'')))return false;
     if(state.f.startsWith('cat:')&&!catsOf(p).includes(state.f.slice(4)))return false;
     return true;
@@ -469,7 +469,7 @@ function openSheet(i){
   setupZoom(car);
   const nav=d=>{stopAuto();resetZoom();car.scrollBy({left:d*car.clientWidth,behavior:'smooth'})};
   if($('#pv')){$('#pv').onclick=()=>nav(-1);$('#nx').onclick=()=>nav(1)}
-  if(c.has)$('#order').addEventListener('click',()=>copy(STORE.code,'Code '+STORE.code+' copied! Say it in the DM 💬'));
+  if(c.has&&!p.sold)$('#order').addEventListener('click',()=>copy(STORE.code,'Code '+STORE.code+' copied! Say it in the DM 💬'));
   burst();
 }
 

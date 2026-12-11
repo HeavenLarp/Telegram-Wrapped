@@ -391,7 +391,7 @@ function calc(p){
   const d=p.discount!=null?p.discount:STORE.defaultDiscount;
   const sale=p.salePrice!=null?p.salePrice:p.price*(1-d/100);
   const pct=p.salePrice!=null?Math.round((1-p.salePrice/p.price)*100):d;
-  return {sale,pct,has:!p.sold&&pct>0&&sale<p.price};
+  return {sale,pct,has:pct>0&&sale<p.price};
 }
 
 /* ---------- static bits ---------- */
@@ -423,7 +423,7 @@ function build(){
   const list=PRODUCTS.map((p,i)=>({p,i})).sort((a,b)=>(!!a.p.sold)-(!!b.p.sold)||a.i-b.i).filter(({p})=>{
     const q=state.q.trim().toLowerCase();
     if(q&&!(p.name+' '+(p.desc||'')+' '+(p.badge||'')+' '+(p.cat||'')).toLowerCase().includes(q))return false;
-    if(state.f==='sale'&&!calc(p).has)return false;
+    if(state.f==='sale'&&(p.sold||!calc(p).has))return false;
     if(state.f==='limited'&&(p.sold||!/limited/i.test(p.badge||'')))return false;
     if(state.f.startsWith('cat:')&&!catsOf(p).includes(state.f.slice(4)))return false;
     return true;
@@ -507,7 +507,7 @@ function openSheet(i){
   setupZoom(car);
   const nav=d=>{stopAuto();resetZoom();car.scrollBy({left:d*car.clientWidth,behavior:'smooth'})};
   if($('#pv')){$('#pv').onclick=()=>nav(-1);$('#nx').onclick=()=>nav(1)}
-  if(c.has)$('#order').addEventListener('click',()=>copy(STORE.code,'Code '+STORE.code+' copied! Say it in the DM 💬'));
+  if(c.has&&!p.sold)$('#order').addEventListener('click',()=>copy(STORE.code,'Code '+STORE.code+' copied! Say it in the DM 💬'));
   burst();
 }
 
