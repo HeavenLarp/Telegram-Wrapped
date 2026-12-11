@@ -66,7 +66,7 @@ header{position:sticky;top:0;z-index:30;background:#000;padding-top:env(safe-are
 .sec span{font-size:.78rem;color:var(--tx2);font-weight:800}
 
 /* ===== grid ===== */
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:stretch}
 .card{position:relative;border:1.5px solid #ffffff2e;border-radius:14px;overflow:hidden;cursor:pointer;background:#0d0d0d;opacity:0;transform:translateY(30px) scale(.96);transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1),border-color .2s}
 .card.in{opacity:1;transform:none}
 .card.in:active{transform:scale(.97)}
@@ -242,6 +242,8 @@ header{background:#fff;border-bottom:2px solid var(--line)}
      badge     red tag on the picture, e.g. "Limited x3". "" = no tag.
                Any badge containing the word "limited" shows in "Limited drops".
      cat       category id from CATEGORIES (rings / necklaces / keychains / plush)
+               several categories: cat:"plush, keychains"
+               more than one category? separate with a comma:  cat: "plush, keychains"
      images    files in images/  (first one = cover picture)
      desc      text shown when the product is opened (the Instagram caption)
    ========================================================================== */
@@ -262,14 +264,14 @@ const PRODUCTS = [
     cat: "plush",
     price: 5000,                       // <- placeholder price (IQD), set your real one
     discount: 20,
-    badge: "Limited x3",               // TEMPLATE: example "limited" tag. Edit it or set "" to remove
+    badge: "",                         // TEMPLATE: example of a limited tag => badge: "Limited x3"  (rule: fewer than 3 in stock = limited)
     images: ["images/Fluffy-star-1.jpg","images/Fluffy-star-2.jpg"],
     desc: "A super soft, squishy, cloud-white fluffy star with tiny sleepy eyes ⭐\nClips onto your bag, keys or pouch and instantly makes everything cuter.\n• Ultra-soft plush fur\n• Metal clasp + ring\n• Perfect Christmas gift 🎁"
   },
-  { id:"dog-keychain", name:"Doggy Keychain", cat:"plush", price:10000, discount:0, badge:"",
+  { id:"dog-keychain", name:"Doggy Keychain", cat:"plush, keychains", price:10000, discount:0, badge:"",
     images:["images/dog-keychain-1.jpg", "images/dog-keychain-2.jpg", "images/dog-keychain-3.jpg", "images/dog-keychain-4.jpg"],
     desc:"🐶 Doggy Keychain 🐶\n\nارقى جلب ممكن تشتروه بحياتكم ☝️🔥\nومن اهم مميزاته انه راح يجلب بيكم ويكون وياكم وين ما تروحون 🙏❤️\n\nالسعر 10.000 دينار عراقي\n\n🚚 يوجد توصيل لجميع محافظات العراق📢\n📥 للطلب مراسلة الصفحة 🙏" },
-  { id:"angry-and-sad", name:"Angry & Sad", cat:"plush", price:5000, badge:"",
+  { id:"angry-and-sad", name:"Angry & Sad", cat:"plush", price:5000, badge:"Limited x2",
     images:["images/angry-and-sad-1.jpg", "images/angry-and-sad-2.jpg", "images/angry-and-sad-3.jpg", "images/angry-and-sad-4.jpg"],
     desc:"Angry 😡 & Sad 😭\n\nالسعر 5.000 دينار عراقي\n\nيتوفر توصيل الى جميع محافظات العراق 🚚\nللطلب مراسلة الصفحة 📩" },
   { id:"aesthetic-rings-set", name:"Aesthetic Rings Set", cat:"rings", price:10000, badge:"",
@@ -281,34 +283,28 @@ const PRODUCTS = [
   { id:"ring-set", name:"Ring Set", cat:"rings", price:10000, badge:"",
     images:["images/ring-set-1.jpg", "images/ring-set-2.jpg", "images/ring-set-3.jpg", "images/ring-set-4.jpg"],
     desc:"Ring set 🥶🥶\n\nسعر السيت 10.000 دينار عراقي\n\nيتوفر توصيل الى جميع محافظات العراق 🚚\nللطلب مراسلة الصفحة 📩" },
-  { id:"flower-rings-set", name:"Flower Rings Set", cat:"rings", price:10000, badge:"",
+  { id:"flower-rings-set", name:"Flower Rings Set", cat:"rings", price:10000, discount:50, badge:"",
     images:["images/flower-rings-set-1.jpg", "images/flower-rings-set-2.jpg", "images/flower-rings-set-3.jpg", "images/flower-rings-set-4.jpg"],
     desc:"Flower rings set 🌼 🌺\n\nسعر السيت 10.000 دينار عراقي\n\nيتوفر توصيل الى جميع محافظات العراق 🚚\nللطلب مراسلة الصفحة 📩" },
-  { id:"headphone-keychain", name:"Headphone Keychain", cat:"keychains", price:5000, badge:"",
+  { id:"headphone-keychain", name:"Headphone Keychain", cat:"keychains", price:5000, badge:"Limited x1",
     images:["images/headphone-keychain-1.jpg", "images/headphone-keychain-2.jpg", "images/headphone-keychain-3.jpg"],
     desc:"Headphone keychain 🎧\nميدليات السماعات\nبالالوان (الاسود/الفضي)\n\nسعر الميدالية الواحدة 5.000 دينار عراقي\n\nيتوفر توصيل الى جميع محافظات العراق 🚚\nللطلب مراسلة الصفحة 📩" },
-  { id:"dice-keychain", name:"Dice Keychain", cat:"keychains", price:6000, badge:"",
-    images:["images/dice-keychain-1.jpg", "images/dice-keychain-2.jpg"],
-    desc:"Dice keychain 🎲\n\nميدالية النرد 🎲\n\nالسعر 6.000 دينار عراقي\n\nيتوفر توصيل الى جميع محافظات العراق 🚚\nللطلب مراسلة الصفحة 📩" },
   { id:"heart-sword-necklace", name:"Heart & Sword Necklace", cat:"necklaces", price:5000, badge:"",
     images:["images/heart-sword-necklace-1.jpg", "images/heart-sword-necklace-2.jpg", "images/heart-sword-necklace-3.jpg"],
     desc:"Heart & Sword Necklace ❤️🗡️\n\nقلادة القلب والسيف\n\nالسعر 5.000 دينار عراقي\n\nيتوفر توصيل الى جميع محافظات العراق 🚚\nللطلب مراسلة الصفحة 📩" },
-  { id:"cute-black-cat", name:"Cute Black Cat", cat:"plush", price:5000, badge:"",
+  { id:"cute-black-cat", name:"Cute Black Cat", cat:"plush", price:5000, badge:"Limited x1",
     images:["images/cute-black-cat-1.jpg", "images/cute-black-cat-2.jpg", "images/cute-black-cat-3.jpg", "images/cute-black-cat-4.jpg"],
     desc:"Cute black cat 🐈‍⬛ 😸\n\nالسعر 5.000 دينار عراقي\n\nيتوفر توصيل الى جميع محافظات العراق 🚚\nللطلب مراسلة الصفحة 📩" },
   { id:"black-ring-set", name:"Black Ring Set", cat:"rings", price:9000, badge:"",
     images:["images/black-ring-set-1.jpg", "images/black-ring-set-2.jpg", "images/black-ring-set-3.jpg"],
     desc:"Black ring set 🖤\n\nسيت خواتم سوداء☝️🔥\n\nسعر السيت 9.000 دينار عراقي\n\nيتوفر توصيل الى جميع محافظات العراق 🚚\nللطلب مراسلة الصفحة 📩" },
-  { id:"black-ring-set-pirate", name:"Black Ring Set (Pirate)", cat:"rings", price:10000, badge:"",
-    images:["images/black-ring-set-pirate-1.jpg", "images/black-ring-set-pirate-2.jpg"],
-    desc:"Black ring set 🏴‍☠️🐜\n\nسيت خواتم سوداء 🔥\n\nسعر السيت 10.000 دينار عراقي\n\nيتوفر توصيل الى جميع محافظات العراق 🚚\nللطلب مراسلة الصفحة 📩" },
   { id:"berserk-necklace", name:"BERSERK Necklace", cat:"necklaces", price:5000, badge:"",
     images:["images/berserk-necklace-1.jpg", "images/berserk-necklace-2.jpg", "images/berserk-necklace-3.jpg", "images/berserk-necklace-4.jpg"],
     desc:"BERSERK Necklace 💀🗡️\n\nالقلادة من انمي بيرزيرك 🔥\nمتوفرة الالوان (اسود/احمر)\n\nالسعر 5.000 دينار عراقي\n\nيتوفر توصيل الى جميع محافظات العراق 🚚\nللطلب مراسلة الصفحة 📩" },
   { id:"butterfly-red-ring-set", name:"Butterfly Red Ring Set", cat:"rings", price:9000, badge:"",
     images:["images/butterfly-red-ring-set-1.jpg", "images/butterfly-red-ring-set-2.jpg", "images/butterfly-red-ring-set-3.jpg", "images/butterfly-red-ring-set-4.jpg"],
     desc:"Butterfly red ring Set 🥀🦋\n\nسعر السيت 9.000 دينار عراقي\n\nيتوفر توصيل الى جميع محافظات العراق 🚚\nللطلب مراسلة الصفحة 📩" },
-  { id:"red-rings-set", name:"Red Rings Set", cat:"rings", price:12000, badge:"",
+  { id:"red-rings-set", name:"Red Rings Set", cat:"rings", price:12000, badge:"Limited x2",
     images:["images/red-rings-set-1.jpg", "images/red-rings-set-2.jpg", "images/red-rings-set-3.jpg"],
     desc:"Red Rings set 🌹♦️\n\nسيت خواتم حمراء\n\nسعر السيت 12.000 دينار عراقي\n\nيتوفر توصيل الى جميع محافظات العراق 🚚\nللطلب مراسلة الصفحة 📩" },
   { id:"red-heart-necklace", name:"Red Heart Necklace", cat:"necklaces", price:5000, badge:"",
@@ -317,7 +313,7 @@ const PRODUCTS = [
   { id:"gothic-necklace", name:"Gothic Necklace", cat:"necklaces", price:5000, badge:"",
     images:["images/gothic-necklace-1.jpg", "images/gothic-necklace-2.jpg", "images/gothic-necklace-3.jpg"],
     desc:"Gothic necklace ☝️💀\nقلادة غوثك\n\nالسعر 5.000\n\nيتوفر توصيل الى جميع محافظات العراق 🚚\nللطلب مراسلة الصفحة 📩" },
-  { id:"card-keychain", name:"Card Keychain", cat:"keychains", price:4000, badge:"",
+  { id:"card-keychain", name:"Card Keychain", cat:"keychains", price:4000, badge:"Limited x2",
     images:["images/card-keychain-1.jpg", "images/card-keychain-2.jpg"],
     desc:"Card keychain 🃏\nميدالية ورق مرصعة بكرستال باللون الاحمر ✨\n\nالسعر 4.000\n\nللطلب مراسلة الصفحة 📩" },
   { id:"squeezy-chicken", name:"Cute Squeezy Chicken", cat:"plush", price:5000, badge:"",
@@ -338,6 +334,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const money=n=>{const t=Math.round(n).toLocaleString('en-US');return STORE.currencyAfter?t+STORE.currency:STORE.currency+t};
 const IG='https://www.instagram.com/'+STORE.instagram;
+const catsOf=p=>String(p.cat||'').split(',').map(x=>x.trim());
 function calc(p){
   const d=p.discount!=null?p.discount:STORE.defaultDiscount;
   const sale=p.salePrice!=null?p.salePrice:p.price*(1-d/100);
@@ -376,7 +373,7 @@ function build(){
     if(q&&!(p.name+' '+(p.desc||'')+' '+(p.badge||'')+' '+(p.cat||'')).toLowerCase().includes(q))return false;
     if(state.f==='sale'&&!calc(p).has)return false;
     if(state.f==='limited'&&!/limited/i.test(p.badge||''))return false;
-    if(state.f.startsWith('cat:')&&p.cat!==state.f.slice(4))return false;
+    if(state.f.startsWith('cat:')&&!catsOf(p).includes(state.f.slice(4)))return false;
     return true;
   });
   $('#secT').textContent=FNAME[state.f];
@@ -390,7 +387,7 @@ function build(){
       </div>
       <div class="inf">
         <div class="nm">${esc(p.name)}</div>
-        ${c.has?`<div class="line"><span class="old">${money(p.price)}</span><span class="pctt">-${c.pct}%</span></div><div class="sale">${money(c.sale)}</div>`:`<div class="reg">${money(p.price)}</div>`}
+        ${c.has?`<div class="line"><span class="old">${money(p.price)}</span><span class="pctt">-${c.pct}%</span></div><div class="sale">${money(c.sale)}</div>`:`<div class="line" style="visibility:hidden"><span class="old">0</span></div><div class="reg" style="padding:3px 0">${money(p.price)}</div>`}
       </div>
     </article>`}).join('')
     +(!list.length?`<div class="none">Nothing found 🔍<br>Try another word</div>`:'')
@@ -432,7 +429,7 @@ function openSheet(i){
       </div>
       <div class="chips">${c.has?`<span class="chip">${c.pct}% off</span>`:''}${p.badge?`<span class="chip g">${esc(p.badge)}</span>`:''}</div>
       <p class="desc" dir="auto">${esc(p.desc)}</p>
-      <div class="how">🎁 Message us on Instagram and say the code <b>${esc(STORE.code)}</b> to get your discount. The code is required for every order, including orders from this store.</div>
+      ${c.has?`<div class="how">🎁 Message us on Instagram and say the code <b>${esc(STORE.code)}</b> to get your discount. The code is required for every order, including orders from this store.</div>`:`<div class="how">🎁 Message us on Instagram to order this item.</div>`}
       <a class="order" id="order" href="${IG}" target="_blank" rel="noopener">${igSvg}Order on Instagram</a>
     </div>`;
   sheet.classList.add('open');document.body.classList.add('lock');sheet.scrollTop=0;
@@ -458,7 +455,7 @@ function openSheet(i){
   setupZoom(car);
   const nav=d=>{stopAuto();resetZoom();car.scrollBy({left:d*car.clientWidth,behavior:'smooth'})};
   if($('#pv')){$('#pv').onclick=()=>nav(-1);$('#nx').onclick=()=>nav(1)}
-  $('#order').addEventListener('click',()=>copy(STORE.code,'Code '+STORE.code+' copied! Say it in the DM 💬'));
+  if(c.has)$('#order').addEventListener('click',()=>copy(STORE.code,'Code '+STORE.code+' copied! Say it in the DM 💬'));
   burst();
 }
 
@@ -494,7 +491,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();setMenu(false);
 /* ---------- categories carousel: slides 2 boxes at a time, stops when the user touches it ---------- */
 (function(){
   const tr=$('#ctrack');
-  tr.innerHTML=CATEGORIES.map(c=>{const ps=PRODUCTS.filter(p=>p.cat===c.id);if(!ps.length)return '';
+  tr.innerHTML=CATEGORIES.map(c=>{const ps=PRODUCTS.filter(p=>catsOf(p).includes(c.id));if(!ps.length)return '';
     return `<button class="cat" data-c="${c.id}"><img src="${esc(ps[0].images[0])}" alt="" loading="lazy" onerror="this.remove()"><em>${c.icon||''}</em><span>${esc(c.name)}<small>${ps.length} item${ps.length>1?'s':''}</small></span></button>`}).join('');
   tr.onclick=e=>{const b=e.target.closest('.cat');if(!b)return;const on=state.f==='cat:'+b.dataset.c;state.f=on?'all':'cat:'+b.dataset.c;
     tr.querySelectorAll('.cat').forEach(x=>x.classList.toggle('cur',state.f==='cat:'+x.dataset.c));markMenu();build();$('#secH').scrollIntoView({behavior:'smooth',block:'start'})};
