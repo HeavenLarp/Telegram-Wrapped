@@ -198,6 +198,17 @@ header{background:#fff;border-bottom:2px solid var(--line)}
 .pl img{width:48px;height:48px;border-radius:10px;object-fit:cover}.pl span{flex:1}
 .pl s{color:var(--tx2);font-size:.75rem;margin-right:6px}
 .ptot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-weight:900}
+
+.card.sold{background:#f2f2f2;filter:grayscale(1);cursor:pointer}
+.card.sold .pic img{opacity:.55}
+.card.sold .nm,.card.sold .reg{color:#8a8a8a}
+.sdt{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.sdt b{background:#000c;color:#fff;font-weight:900;letter-spacing:4px;font-size:1.35rem;padding:8px 22px;border-radius:12px;border:2px solid #fff;transform:rotate(-8deg)}
+.pk .pc{grid-template-rows:minmax(0,1fr) minmax(0,1fr);height:150px;overflow:hidden}
+.pk .pc img{min-width:0;min-height:0;display:block}
+.pk .pi{position:relative;padding:10px 12px 14px}
+.pk .pn{position:absolute;right:12px;bottom:12px;font-weight:900;font-size:.8rem;color:var(--tx2)}
+.pk small{max-width:100%}
 </style></head>
 <body>
 <canvas id="bg"></canvas><div id="vig"></div><canvas id="snow"></canvas>
@@ -333,7 +344,15 @@ const PRODUCTS = [
     desc:"Card keychain 🃏\nميدالية ورق مرصعة بكرستال باللون الاحمر ✨\n\nالسعر 4.000\n\nللطلب مراسلة الصفحة 📩" },
   { id:"squeezy-chicken", name:"Cute Squeezy Chicken", cat:"plush", price:5000, badge:"",
     images:["images/squeezy-chicken-1.jpg", "images/squeezy-chicken-2.jpg", "images/squeezy-chicken-3.jpg"],
-    desc:"Cute Squeezy chicken 🐓\nدجاجة لتقليل الضغط من الامتحانات والتوتر\nمفيدة جدا لطب المجتمع.\n\nالسعر 5.000IQD\n\nللطلب مراسلة الصفحة 📩" }
+    desc:"Cute Squeezy chicken 🐓\nدجاجة لتقليل الضغط من الامتحانات والتوتر\nمفيدة جدا لطب المجتمع.\n\nالسعر 5.000IQD\n\nللطلب مراسلة الصفحة 📩" },
+  // SOLD OUT: shown at the end of the list, greyed out, with a SOLD stamp. Delete sold:true to put it back on sale.
+  { id:"dice-keychain", name:"Dice Keychain", cat:"keychains", price:6000, sold:true, badge:"",
+    images:["images/44store/dice-keychain-1.jpg", "images/44store/dice-keychain-2.jpg"],
+    desc:"Dice keychain 🎲\n\nميدالية النرد 🎲\n\nالسعر 6.000 دينار عراقي\n\nيتوفر توصيل الى جميع محافظات العراق 🚚\nللطلب مراسلة الصفحة 📩" },
+  // SOLD OUT: shown at the end of the list, greyed out, with a SOLD stamp. Delete sold:true to put it back on sale.
+  { id:"black-ring-set-pirate", name:"Black Ring Set (Pirate)", cat:"rings", price:10000, sold:true, badge:"",
+    images:["images/44store/black-ring-set-pirate-1.jpg", "images/44store/black-ring-set-pirate-2.jpg"],
+    desc:"Black ring set 🏴‍☠️🐜\n\nسيت خواتم سوداء 🔥\n\nسعر السيت 10.000 دينار عراقي\n\nيتوفر توصيل الى جميع محافظات العراق 🚚\nللطلب مراسلة الصفحة 📩" }
 ];
 
 /* Categories shown as the sliding boxes. id must match "cat" of the products. */
@@ -354,12 +373,12 @@ const CATEGORIES = [
    Pack price = every item's CURRENT price (its own discount applied) added together.
    ========================================================================== */
 const PACKS = [
-  { id:"cuteness",  name:"Cuteness Pack",   tag:"Fluffy, squishy & adorable",    items:["fluffy-star","dog-keychain","angry-and-sad"],            extraOff:0, image:"" },
-  { id:"gothic",    name:"Dark Gothic Pack",tag:"Black, silver & a little spooky",items:["gothic-necklace","black-ring-set","cute-black-cat"],     extraOff:0, image:"" },
-  { id:"romance",   name:"Red Romance Pack",tag:"Hearts, swords & red stones",    items:["red-rings-set","red-heart-necklace","heart-sword-necklace"], extraOff:0, image:"" },
-  { id:"berserk",   name:"Berserk Fan Pack",tag:"Brand of sacrifice, style on",   items:["berserk-necklace","black-ring-set","headphone-keychain"], extraOff:0, image:"" },
-  { id:"spring",    name:"Soft Spring Pack",tag:"Flowers, cards & a chick",       items:["flower-rings-set","squeezy-chicken","card-keychain"],     extraOff:0, image:"" },
-  { id:"silver",    name:"Silver Street Pack",tag:"Rings stacked, music on",      items:["aesthetic-rings-set","ring-set","headphone-keychain"],    extraOff:0, image:"" },
+  { id:"cuteness", name:"Cute House Pack",   tag:"All fluffy & cute 🥺🩷",                items:["fluffy-star","dog-keychain","angry-and-sad"],              extraOff:0, image:"" },
+  { id:"gothic",   name:"Gothic Queen Pack", tag:"All Gothic Queens needs em 🐈‍⬛🖤",      items:["gothic-necklace","black-ring-set","cute-black-cat"],       extraOff:0, image:"" },
+  { id:"romance",  name:"Red Romance Pack",  tag:"Just like the medieval times 🗡️❤️",     items:["red-rings-set","red-heart-necklace","heart-sword-necklace"], extraOff:0, image:"" },
+  { id:"anime",    name:"Anime Pack",        tag:"Who likes listening to berserk music?? 🙏", items:["berserk-necklace","black-ring-set","headphone-keychain"], extraOff:0, image:"" },
+  { id:"spring",   name:"After Winter Pack", tag:"Spring is Coming!! 🐝🌸",                items:["flower-rings-set","squeezy-chicken","card-keychain"],      extraOff:0, image:"" },
+  { id:"silver",   name:"Silver Street Pack",tag:"Rings and Music, Big Fashion Show 🤙🎧", items:["aesthetic-rings-set","ring-set","headphone-keychain"],     extraOff:0, image:"" },
 ];
 /* ========================================================================== */
 
@@ -372,7 +391,7 @@ function calc(p){
   const d=p.discount!=null?p.discount:STORE.defaultDiscount;
   const sale=p.salePrice!=null?p.salePrice:p.price*(1-d/100);
   const pct=p.salePrice!=null?Math.round((1-p.salePrice/p.price)*100):d;
-  return {sale,pct,has:pct>0&&sale<p.price};
+  return {sale,pct,has:!p.sold&&pct>0&&sale<p.price};
 }
 
 /* ---------- static bits ---------- */
@@ -401,11 +420,11 @@ const FNAME={all:'All products',sale:'Christmas sale',limited:'Limited drops'};C
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.1});
 function build(){
   const g=$('#grid');try{renderPacks()}catch(e){}
-  const list=PRODUCTS.map((p,i)=>({p,i})).filter(({p})=>{
+  const list=PRODUCTS.map((p,i)=>({p,i})).sort((a,b)=>(!!a.p.sold)-(!!b.p.sold)||a.i-b.i).filter(({p})=>{
     const q=state.q.trim().toLowerCase();
     if(q&&!(p.name+' '+(p.desc||'')+' '+(p.badge||'')+' '+(p.cat||'')).toLowerCase().includes(q))return false;
     if(state.f==='sale'&&!calc(p).has)return false;
-    if(state.f==='limited'&&!/limited/i.test(p.badge||''))return false;
+    if(state.f==='limited'&&(p.sold||!/limited/i.test(p.badge||'')))return false;
     if(state.f.startsWith('cat:')&&!catsOf(p).includes(state.f.slice(4)))return false;
     return true;
   });
@@ -413,10 +432,10 @@ function build(){
   $('#secN').textContent=list.length+(list.length===1?' item':' items');
   g.innerHTML=list.map(({p,i},k)=>{
     const c=calc(p);
-    return `<article class="card" data-i="${i}" style="transition-delay:${(k%2)*.08}s">
+    return `<article class="card${p.sold?' sold':''}" data-i="${i}" style="transition-delay:${(k%2)*.08}s">
       <div class="pic">
         <img src="${esc(p.images[0])}" alt="${esc(p.name)}" loading="lazy">
-        ${p.badge?`<div class="lim">${esc(p.badge)}</div>`:''}
+        ${p.badge&&!p.sold?`<div class="lim">${esc(p.badge)}</div>`:''}${p.sold?'<div class="sdt"><b>SOLD</b></div>':''}
       </div>
       <div class="inf">
         <div class="nm">${esc(p.name)}</div>
@@ -447,7 +466,7 @@ let autoTimer=null,autoStopped=false;
 const igSvg='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="#fff"/></svg>';
 
 function openSheet(i){
-  const p=PRODUCTS[i],c=calc(p),n=p.images.length;
+  const p=typeof i==='object'?i:PRODUCTS[i],c=calc(p),n=p.images.length;
   panel.innerHTML=`
     <div style="position:relative">
       <div class="car" id="car">${p.images.map(src=>`<div class="sld"><img src="${esc(src)}" alt="${esc(p.name)}" draggable="false"></div>`).join('')}</div>
@@ -461,9 +480,9 @@ function openSheet(i){
         <div class="pr">${c.has?`<span class="old">${money(p.price)}</span><div class="sale lg">${money(c.sale)}</div>`:`<div class="reg">${money(p.price)}</div>`}</div>
       </div>
       <div class="chips">${c.has?`<span class="chip">${c.pct}% off</span>`:''}${p.badge?`<span class="chip g">${esc(p.badge)}</span>`:''}</div>
-      <p class="desc" dir="auto">${esc(p.desc)}</p>
-      ${c.has?`<div class="how">🎁 Message us on Instagram and say the code <b>${esc(STORE.code)}</b> to get your discount. The code is required for every order, including orders from this store.</div>`:`<div class="how">🎁 Message us on Instagram to order this item.</div>`}
-      <a class="order" id="order" href="${IG}" target="_blank" rel="noopener">${igSvg}Order on Instagram</a>
+      <p class="desc" dir="auto">${esc(p.desc)}</p>${p.extra||''}
+      ${p.sold?`<div class="how">✅ Sold out. Thank you to everyone who ordered!</div>`:c.has?`<div class="how">🎁 Message us on Instagram and say the code <b>${esc(STORE.code)}</b> to get your discount. The code is required for every order, including orders from this store.</div>`:`<div class="how">🎁 Message us on Instagram to order this item.</div>`}
+      ${p.sold?`<div class="order" style="background:#9a9a9a;box-shadow:none;pointer-events:none">Sold ✔</div>`:`<a class="order" id="order" href="${IG}" target="_blank" rel="noopener">${igSvg}${p.orderLabel||'Order on Instagram'}</a>`}
     </div>`;
   sheet.classList.add('open');document.body.classList.add('lock');sheet.scrollTop=0;
   const car=$('#car');
@@ -551,21 +570,16 @@ const packPic=(k,its)=>k.image?`<div class="pc one"><img src="${esc(k.image)}" a
 function renderPacks(){
   const sec=$('#packsSec');sec.style.display=(state.f==='all'&&!state.q.trim()&&PACKS.length)?'':'none';
   $('#ptrack').innerHTML=PACKS.map((k,i)=>{const c=packCalc(k);
-    return `<article class="pk" data-p="${i}">${packPic(k,c.its)}<div class="pi"><b>${esc(k.name)}</b><small>${esc(k.tag||'')} · ${c.its.length} items</small>${c.pct>0?`<div class="line"><span class="old">${money(c.orig)}</span><span class="pctt">-${c.pct}%</span></div>`:''}<div class="sale">${money(c.tot)}</div></div></article>`}).join('')}
+    return `<article class="pk" data-p="${i}">${packPic(k,c.its)}<div class="pi"><b>${esc(k.name)}</b><small>${esc(k.tag||'')}</small>${c.pct>0?`<div class="line"><span class="old">${money(c.orig)}</span><span class="pctt">-${c.pct}%</span></div>`:''}<div class="sale">${money(c.tot)}</div><span class="pn">${c.its.length} items</span></div></article>`}).join('')}
 $('#ptrack').onclick=e=>{const a=e.target.closest('.pk');if(a)openPack(+a.dataset.p)};
 function openPack(i){
-  const k=PACKS[i],c=packCalc(k);autoStopped=true;clearTimeout(autoTimer);
-  const msg=encodeURIComponent('Hi! I want the '+k.name+' ('+c.its.map(x=>x.name).join(', ')+'). Code '+STORE.code);
-  panel.innerHTML=`<div style="position:relative">${packPic(k,c.its).replace('height:150px','')}</div>
-  <div class="body"><div class="row"><h2>${esc(k.name)}</h2><div class="pr">${c.pct>0?`<span class="old">${money(c.orig)}</span>`:''}<div class="sale lg">${money(c.tot)}</div></div></div>
-  <div class="chips">${c.pct>0?`<span class="chip">${c.pct}% off</span>`:''}<span class="chip g">${c.its.length} items</span></div>
-  <p class="desc" style="margin:10px 0 6px">${esc(k.tag||'')}</p>
-  ${c.its.map(x=>{const q=calc(x);return `<div class="pl"><img src="${esc(x.images[0])}" alt=""><span>${esc(x.name)}</span><div>${q.has?`<s>${money(x.price)}</s>`:''}${money(q.sale)}</div></div>`}).join('')}
-  <div class="how" style="margin-top:12px">🎁 Say the code <b>${esc(STORE.code)}</b> when you order. The code is required for every order, including packs.</div>
-  <a class="order" id="order" href="${IG}" target="_blank" rel="noopener">${igSvg}Order this pack on Instagram</a></div>`;
-  sheet.classList.add('open');document.body.classList.add('lock');sheet.scrollTop=0;
-  $('#order').addEventListener('click',()=>copy(STORE.code+' - '+k.name,'Pack message copied! Paste it in the DM 💬'));burst();
+  const k=PACKS[i],c=packCalc(k);
+  const imgs=(k.image?[k.image]:[]).concat(c.its.map(x=>x.images[0]));
+  const rows=c.its.map(x=>{const q=calc(x);return `<div class="pl" data-pid="${esc(x.id)}" style="cursor:pointer"><img src="${esc(x.images[0])}" alt=""><span>${esc(x.name)}</span><div>${q.has?`<s>${money(x.price)}</s>`:''}${money(q.sale)} ›</div></div>`}).join('');
+  openSheet({name:k.name,images:imgs,price:c.orig,salePrice:c.tot,badge:c.its.length+' items',desc:k.tag||'',
+    extra:`<p class="desc" style="margin:12px 0 4px;font-weight:900">What's inside · tap an item to see it</p>${rows}`,orderLabel:'Order this pack on Instagram'});
 }
+panel.addEventListener('click',e=>{const r=e.target.closest('.pl[data-pid]');if(r){const j=PRODUCTS.findIndex(x=>x.id===r.dataset.pid);if(j>-1)openSheet(j)}});
 renderPacks();
 
 /* ---------- copy + toast ---------- */

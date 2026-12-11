@@ -184,6 +184,12 @@ header{background:#fff;border-bottom:2px solid var(--line)}
 .hbox ol{padding-left:20px;font-weight:700;font-size:.88rem;line-height:1.6;color:var(--tx2)}
 .hbox p{margin-top:12px;font-size:.84rem;font-weight:700;line-height:1.5}
 .desc{unicode-bidi:plaintext}
+
+.card.sold{background:#f2f2f2;filter:grayscale(1);cursor:pointer}
+.card.sold .pic img{opacity:.55}
+.card.sold .nm,.card.sold .reg{color:#8a8a8a}
+.sdt{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.sdt b{background:#000c;color:#fff;font-weight:900;letter-spacing:4px;font-size:1.35rem;padding:8px 22px;border-radius:12px;border:2px solid #fff;transform:rotate(-8deg)}
 </style></head>
 <body>
 <canvas id="bg"></canvas><div id="vig"></div><canvas id="snow"></canvas>
@@ -318,7 +324,15 @@ const PRODUCTS = [
     desc:"Card keychain 🃏\nميدالية ورق مرصعة بكرستال باللون الاحمر ✨\n\nالسعر 4.000\n\nللطلب مراسلة الصفحة 📩" },
   { id:"squeezy-chicken", name:"Cute Squeezy Chicken", cat:"plush", price:5000, badge:"",
     images:["images/squeezy-chicken-1.jpg", "images/squeezy-chicken-2.jpg", "images/squeezy-chicken-3.jpg"],
-    desc:"Cute Squeezy chicken 🐓\nدجاجة لتقليل الضغط من الامتحانات والتوتر\nمفيدة جدا لطب المجتمع.\n\nالسعر 5.000IQD\n\nللطلب مراسلة الصفحة 📩" }
+    desc:"Cute Squeezy chicken 🐓\nدجاجة لتقليل الضغط من الامتحانات والتوتر\nمفيدة جدا لطب المجتمع.\n\nالسعر 5.000IQD\n\nللطلب مراسلة الصفحة 📩" },
+  // SOLD OUT: shown at the end of the list, greyed out, with a SOLD stamp. Delete sold:true to put it back on sale.
+  { id:"dice-keychain", name:"Dice Keychain", cat:"keychains", price:6000, sold:true, badge:"",
+    images:["images/44store/dice-keychain-1.jpg", "images/44store/dice-keychain-2.jpg"],
+    desc:"Dice keychain 🎲\n\nميدالية النرد 🎲\n\nالسعر 6.000 دينار عراقي\n\nيتوفر توصيل الى جميع محافظات العراق 🚚\nللطلب مراسلة الصفحة 📩" },
+  // SOLD OUT: shown at the end of the list, greyed out, with a SOLD stamp. Delete sold:true to put it back on sale.
+  { id:"black-ring-set-pirate", name:"Black Ring Set (Pirate)", cat:"rings", price:10000, sold:true, badge:"",
+    images:["images/44store/black-ring-set-pirate-1.jpg", "images/44store/black-ring-set-pirate-2.jpg"],
+    desc:"Black ring set 🏴‍☠️🐜\n\nسيت خواتم سوداء 🔥\n\nسعر السيت 10.000 دينار عراقي\n\nيتوفر توصيل الى جميع محافظات العراق 🚚\nللطلب مراسلة الصفحة 📩" }
 ];
 
 /* Categories shown as the sliding boxes. id must match "cat" of the products. */
@@ -339,7 +353,7 @@ function calc(p){
   const d=p.discount!=null?p.discount:STORE.defaultDiscount;
   const sale=p.salePrice!=null?p.salePrice:p.price*(1-d/100);
   const pct=p.salePrice!=null?Math.round((1-p.salePrice/p.price)*100):d;
-  return {sale,pct,has:pct>0&&sale<p.price};
+  return {sale,pct,has:!p.sold&&pct>0&&sale<p.price};
 }
 
 /* ---------- static bits ---------- */
@@ -368,11 +382,11 @@ const FNAME={all:'All products',sale:'Christmas sale',limited:'Limited drops'};C
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.1});
 function build(){
   const g=$('#grid');
-  const list=PRODUCTS.map((p,i)=>({p,i})).filter(({p})=>{
+  const list=PRODUCTS.map((p,i)=>({p,i})).sort((a,b)=>(!!a.p.sold)-(!!b.p.sold)||a.i-b.i).filter(({p})=>{
     const q=state.q.trim().toLowerCase();
     if(q&&!(p.name+' '+(p.desc||'')+' '+(p.badge||'')+' '+(p.cat||'')).toLowerCase().includes(q))return false;
     if(state.f==='sale'&&!calc(p).has)return false;
-    if(state.f==='limited'&&!/limited/i.test(p.badge||''))return false;
+    if(state.f==='limited'&&(p.sold||!/limited/i.test(p.badge||'')))return false;
     if(state.f.startsWith('cat:')&&!catsOf(p).includes(state.f.slice(4)))return false;
     return true;
   });
@@ -380,10 +394,10 @@ function build(){
   $('#secN').textContent=list.length+(list.length===1?' item':' items');
   g.innerHTML=list.map(({p,i},k)=>{
     const c=calc(p);
-    return `<article class="card" data-i="${i}" style="transition-delay:${(k%2)*.08}s">
+    return `<article class="card${p.sold?' sold':''}" data-i="${i}" style="transition-delay:${(k%2)*.08}s">
       <div class="pic">
         <img src="${esc(p.images[0])}" alt="${esc(p.name)}" loading="lazy">
-        ${p.badge?`<div class="lim">${esc(p.badge)}</div>`:''}
+        ${p.badge&&!p.sold?`<div class="lim">${esc(p.badge)}</div>`:''}${p.sold?'<div class="sdt"><b>SOLD</b></div>':''}
       </div>
       <div class="inf">
         <div class="nm">${esc(p.name)}</div>
@@ -429,8 +443,8 @@ function openSheet(i){
       </div>
       <div class="chips">${c.has?`<span class="chip">${c.pct}% off</span>`:''}${p.badge?`<span class="chip g">${esc(p.badge)}</span>`:''}</div>
       <p class="desc" dir="auto">${esc(p.desc)}</p>
-      ${c.has?`<div class="how">🎁 Message us on Instagram and say the code <b>${esc(STORE.code)}</b> to get your discount. The code is required for every order, including orders from this store.</div>`:`<div class="how">🎁 Message us on Instagram to order this item.</div>`}
-      <a class="order" id="order" href="${IG}" target="_blank" rel="noopener">${igSvg}Order on Instagram</a>
+      ${p.sold?`<div class="how">✅ Sold out. Thank you to everyone who ordered!</div>`:c.has?`<div class="how">🎁 Message us on Instagram and say the code <b>${esc(STORE.code)}</b> to get your discount. The code is required for every order, including orders from this store.</div>`:`<div class="how">🎁 Message us on Instagram to order this item.</div>`}
+      ${p.sold?`<div class="order" style="background:#9a9a9a;box-shadow:none;pointer-events:none">Sold ✔</div>`:`<a class="order" id="order" href="${IG}" target="_blank" rel="noopener">${igSvg}${p.orderLabel||'Order on Instagram'}</a>`}
     </div>`;
   sheet.classList.add('open');document.body.classList.add('lock');sheet.scrollTop=0;
   const car=$('#car');

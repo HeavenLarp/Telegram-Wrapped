@@ -138,7 +138,7 @@ const MUSIC='images/gold.m4a',MUSIC_START=46;
 /* song per wrap: give a section its own file to switch songs when the visitor opens it */
 const SONGS={all:MUSIC,ch:MUSIC,gr:MUSIC,sp:MUSIC};
 /* ===== people who left: add {name,img} here, bubbles resize automatically ===== */
-const FAREWELL=[{name:'Yasamin',img:'images/users/yasa.jpg'},{name:'Ali',img:'images/users/Ali.jpg'},{name:'يويو ببجي',img:'images/users/yoyo.jpg'}];
+const FAREWELL=[{name:'Ferrets🐾',img:'images/users/ferrets.jpg'},{name:'Arima',img:'images/users/arima.jpg'},{name:'𝕷𝖆𝖎𝖙𝖍',img:'images/users/laith.jpg'}];
 let AC,mg,mix,mu,nb,fv;
 function ac(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();mix=AC.createGain();an=AC.createAnalyser();an.fftSize=256;an.smoothingTimeConstant=.8;mix.connect(an);mix.connect(AC.destination);FD=new Uint8Array(an.frequencyBinCount);mg=AC.createGain();mg.gain.value=.3;mg.connect(mix);nb=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return AC}
 const nz=(t,dur,f0,f1,v,ty='bandpass')=>{const s=AC.createBufferSource(),f=AC.createBiquadFilter(),q=AC.createGain();s.buffer=nb;s.loop=true;f.type=ty;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);q.gain.setValueAtTime(.0001,t);q.gain.exponentialRampToValueAtTime(v,t+dur*.35);q.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(q);q.connect(mg);s.start(t);s.stop(t+dur+.05)};
@@ -294,7 +294,7 @@ document.onkeydown=e=>{if(e.key==='ArrowRight')cur>=slides.length-1?finish():go(
 $('#lt').textContent=D.name;$('#go').textContent=D.y;$('#go').onclick=()=>play('all');
 
 /* ===== HUB CONFIG ===== */
-const BOT='Heaven501_Bot';
+const BOT='YOUR_BOT_USERNAME';
 const CHANNELS=[{name:"Chaos",img:'images/chaos/logo.jpg',url:'chaos.html'},/* {name:'Channel name',img:'images/channels/slug.jpg',url:'channels/slug.html'} */];
 const ST0={currency:' IQD',currencyAfter:true,defaultDiscount:20},PR0=[{name:'Fluffy Star Keychain',price:5000,discount:20,images:['images/Fluffy-star-1.jpg','images/Fluffy-star-2.jpg']}];
 let ST=ST0,PRD=PR0,prTimer;
@@ -307,7 +307,7 @@ function renderMenu(){let seen=0;try{seen=!!localStorage.getItem('hv26')}catch(e
  $('#mn').innerHTML=`<div class="mw2"><div class="sh2">${esc(D.name)}</div>${hv.map(bdg).join('')}<div class="sh2">Sponsored</div>${bdg({url:'44.html',cls:'sp',name:'44 Store',sub:'Christmas sale / tap to shop',img:'images/44store.jpg',ic:'44',tag:'SPONSORED'},4)}<div class="sh2">Other channels' Wrapped <span class="arr">↓</span></div>${CHANNELS.map((c,i)=>bdg(c,i+5)).join('')}${bdg({cls:'add',name:'Your channel here',sub:'Request your Wrapped',ic:'+',go:'add'},CHANNELS.length+5)}</div>`;
  $('#mn').querySelectorAll('[data-go]').forEach(a=>a.onclick=()=>{const k=a.dataset.go;k==='add'?$('#ad').style.display='flex':play(k)})}
 function promo(){clearInterval(prTimer);const el=$('#pr');el.style.display='none';
- dataP.then(()=>setTimeout(()=>{if($('#mn').style.display!=='block')return;const ps=PRD.filter(p=>p.images&&p.images.length);if(!ps.length)return;let ix=0;try{ix=(+localStorage.getItem('pri')||0)%ps.length;localStorage.setItem('pri',ix+1)}catch(e){}
+ dataP.then(()=>setTimeout(()=>{if($('#mn').style.display!=='block')return;const ps=PRD.filter(p=>p.images&&p.images.length&&!p.sold);if(!ps.length)return;let ix=0;try{ix=(+localStorage.getItem('pri')||0)%ps.length;localStorage.setItem('pri',ix+1)}catch(e){}
   const p=ps[ix],L=p.images,c=calc(p);
   el.innerHTML=`<button id="px" aria-label="Close">✕</button><div class="pi"><div class="pp">${L.map((im,i)=>`<img src="${esc(im)}" class="${i?'':'on'}" onerror="this.remove()">`).join('')}</div><div class="pt"><small>This product is for you</small><b>${esc(p.name)}</b><div class="pl">${c.has?`<span class="old">${money(p.price)}</span><span class="sale">${money(c.sale)}</span><b style="color:var(--red);font-size:.78rem;overflow:visible">-${c.pct}%</b>`:`<b>${money(p.price)}</b>`}</div><div class="dt">${L.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div></div></div>`;
   const set=i=>{el.querySelectorAll('.pp img').forEach((m,k)=>m.classList.toggle('on',k===i));el.querySelectorAll('.dt i').forEach((m,k)=>m.classList.toggle('on',k===i))};
