@@ -334,6 +334,8 @@ function renderAlt(cv,p,layout,scale){
   }
 }
 function coupon(c,x,y,w,h,bg,ink,line){
+  fit(c,STORE.code,900,56,w-72);
+  w=Math.min(w,Math.ceil(c.measureText(STORE.code).width)+72);
   c.fillStyle=bg;rr(c,x,y,w,h,20);c.fill();
   c.save();c.setLineDash([12,9]);c.lineWidth=3;c.strokeStyle=line;c.globalAlpha=.55;rr(c,x+9,y+9,w-18,h-18,13);c.stroke();c.restore();
   c.textAlign='left';c.fillStyle=ink;c.font=`800 24px ${FONT}`;c.fillText('USE CODE',x+36,y+44);
