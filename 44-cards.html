@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>44 Store · Card Maker</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nunito',system-ui,sans-serif;background:#f4f4f4;color:#2b2b2b;min-height:100vh}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:2px solid #e5e5e5;padding:12px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{font:inherit;font-weight:900;font-size:.95rem;padding:10px 18px;border-radius:14px;border:2px solid #e5e5e5;border-bottom-width:5px;background:#fff;color:#777;cursor:pointer}
+.tab.on{border-color:#ff2d3f;color:#ff2d3f;background:#fff1f2}
+.tab:active{transform:translateY(2px);border-bottom-width:3px}
+.right{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.chk{font-weight:800;font-size:.85rem;color:#666;display:flex;gap:6px;align-items:center;cursor:pointer}
+#dl{font:inherit;font-weight:900;font-size:1rem;letter-spacing:.5px;text-transform:uppercase;padding:13px 26px;border-radius:14px;border:0;border-bottom:5px solid #b80f20;background:#ff2d3f;color:#fff;cursor:pointer}
+#dl:active{transform:translateY(3px);border-bottom-width:2px}
+#dl:disabled{opacity:.6;cursor:wait}
+#banner{display:none;margin:16px;padding:14px 16px;border-radius:14px;background:#fff7e0;border:2px solid #f2c94c;font-weight:800;font-size:.9rem;line-height:1.5}
+#banner button{font:inherit;font-weight:900;margin-left:8px;padding:8px 14px;border-radius:10px;border:2px solid #2b2b2b;background:#fff;cursor:pointer}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:16px;padding:16px;max-width:1500px;margin:0 auto}
+#grid canvas{width:100%;height:auto;aspect-ratio:16/9;border-radius:14px;box-shadow:0 2px 12px #0002;background:#fff;display:block}
+</style></head><body>
+<header>
+  <div class="tabs" id="tabs"></div>
+  <div class="right">
+    <label class="chk"><input type="checkbox" id="sold"> Include sold-out</label>
+    <button id="dl">⬇ Download all</button>
+  </div>
+</header>
+<div id="banner"><span id="bmsg"></span><button id="pick">Choose images folder</button><input type="file" id="folder" webkitdirectory multiple hidden></div>
+<div id="grid"></div>
+
+<script>
+const DATA={"STORE":{"name":"44 Store","instagram":"44store.4","code":"HeavenX","currency":" IQD","currencyAfter":true,"defaultDiscount":20,"saleEnds":"2026-12-26T00:00:00"},"P":[{"n":"Fluffy Star Keychain","p":5000,"d":20,"img":"images/Fluffy-star-1.jpg","sold":false},{"n":"Doggy Keychain","p":10000,"d":0,"img":"images/dog-keychain-1.jpg","sold":false},{"n":"Angry & Sad","p":5000,"img":"images/angry-and-sad-1.jpg","sold":false},{"n":"Aesthetic Rings Set","p":10000,"img":"images/aesthetic-rings-set-1.jpg","sold":false},{"n":"Aesthetic & Cool Ring Set","p":10000,"img":"images/aesthetic-cool-ring-set-1.jpg","sold":false},{"n":"Ring Set","p":10000,"img":"images/ring-set-1.jpg","sold":false},{"n":"Flower Rings Set","p":10000,"d":50,"img":"images/flower-rings-set-1.jpg","sold":false},{"n":"Headphone Keychain","p":5000,"img":"images/headphone-keychain-1.jpg","sold":false},{"n":"Heart & Sword Necklace","p":5000,"img":"images/heart-sword-necklace-1.jpg","sold":false},{"n":"Cute Black Cat","p":5000,"img":"images/cute-black-cat-1.jpg","sold":false},{"n":"Black Ring Set","p":9000,"img":"images/black-ring-set-1.jpg","sold":false},{"n":"BERSERK Necklace","p":5000,"img":"images/berserk-necklace-2.jpg","sold":false},{"n":"Butterfly Red Ring Set","p":9000,"img":"images/butterfly-red-ring-set-1.jpg","sold":false},{"n":"Red Rings Set","p":12000,"img":"images/red-rings-set-1.jpg","sold":false},{"n":"Red Heart Necklace","p":5000,"img":"images/red-heart-necklace-1.jpg","sold":true},{"n":"Gothic Necklace","p":5000,"img":"images/gothic-necklace-1.jpg","sold":false},{"n":"Card Keychain","p":4000,"img":"images/card-keychain-1.jpg","sold":false},{"n":"Cute Squeezy Chicken","p":5000,"img":"images/squeezy-chicken-1.jpg","sold":false},{"n":"Dice Keychain","p":6000,"d":20,"img":"images/dice-keychain-1.jpg","sold":true},{"n":"Black Ring Set (Plain)","p":10000,"d":20,"img":"images/black-ring-set-plain-1.jpg","sold":true}]};
+const STORE=DATA.STORE, W=1600, H=900;
+const FONT='Nunito, system-ui, sans-serif';
+
+/* ---------- themes ---------- */
+const THEMES={
+  fresh:{label:'1 · Fresh White',bg:'#ffffff',ink:'#3c3c3c',sub:'#9a9a9a',accent:'#ff2d3f',accentDk:'#b80f20',line:'#e5e5e5',panel:'#ffffff',onAccent:'#fff',style:'chunky'},
+  night:{label:'2 · Night Red',bg:'#0b0b0b',ink:'#ffffff',sub:'#a3a3a3',accent:'#ff2d3f',accentDk:'#b80f20',line:'#ffffff33',panel:'#161616',onAccent:'#fff',style:'outline'},
+  blush:{label:'3 · Blush Sticker',bg:'#fff1ee',ink:'#1a1a1a',sub:'#7a6a68',accent:'#ff2d3f',accentDk:'#1a1a1a',line:'#1a1a1a',panel:'#ffffff',onAccent:'#fff',style:'brutal'}
+};
+let current='fresh';
+
+/* ---------- helpers ---------- */
+const money=n=>Math.round(n).toLocaleString('en-US');
+function calc(p){
+  const d=p.d!=null?p.d:STORE.defaultDiscount;
+  const sale=p.sp!=null?p.sp:p.p*(1-d/100);
+  const pct=p.sp!=null?Math.round((1-p.sp/p.p)*100):d;
+  return {sale,pct,has:pct>0&&sale<p.p};
+}
+function rr(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r)}
+function wrap(c,text,maxW){
+  const words=text.split(' '),lines=[];let cur='';
+  for(const w of words){const t=cur?cur+' '+w:w;if(c.measureText(t).width>maxW&&cur){lines.push(cur);cur=w}else cur=t}
+  if(cur)lines.push(cur);return lines;
+}
+const imgs={}; // key -> Image
+function loadImg(src){
+  return new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src});
+}
+const base=s=>s.split('/').pop().toLowerCase();
+let blobMap=null; // basename -> blob url
+const srcFor=path=>blobMap&&blobMap[base(path)]?blobMap[base(path)]:path;
+async function loadAll(){
+  const paths=new Set(DATA.P.map(p=>p.img));paths.add('images/44store.jpg');
+  await Promise.all([...paths].map(async p=>{imgs[p]=await loadImg(srcFor(p))}));
+}
+function drawCover(c,img,x,y,w,h,fx=.5,fy=.4){
+  const r=Math.max(w/img.width,h/img.height),sw=w/r,sh=h/r;
+  const sx=(img.width-sw)*fx,sy=(img.height-sh)*fy;
+  c.drawImage(img,sx,sy,sw,sh,x,y,w,h);
+}
+
+/* ---------- card renderer ---------- */
+function render(cv,p,key,scale){
+  const T=THEMES[key],c=cv.getContext('2d');
+  cv.width=W*scale;cv.height=H*scale;
+  c.setTransform(scale,0,0,scale,0,0);
+  c.textBaseline='alphabetic';
+  const k=calc(p),sold=p.sold,disc=k.has&&!sold;
+
+  // background
+  c.fillStyle=T.bg;c.fillRect(0,0,W,H);
+  if(T.style==='brutal'){ // soft blobs
+    c.fillStyle='#ffd9d3';c.beginPath();c.arc(1500,60,260,0,7);c.fill();
+    c.fillStyle='#ffe6a8';c.beginPath();c.arc(1180,930,150,0,7);c.fill();
+  }
+  if(T.style==='outline'){
+    const g=c.createRadialGradient(1300,200,0,1300,200,700);g.addColorStop(0,'#ff2d3f22');g.addColorStop(1,'#0000');
+    c.fillStyle=g;c.fillRect(0,0,W,H);
+  }
+
+  // product photo on the left, fading into the background
+  const PW=900,im=imgs[p.img];
+  const off=document.createElement('canvas');off.width=PW;off.height=H;
+  const o=off.getContext('2d');
+  if(im)drawCover(o,im,0,0,PW,H);else{o.fillStyle='#ddd';o.fillRect(0,0,PW,H)}
+  o.globalCompositeOperation='destination-in';
+  const m=o.createLinearGradient(0,0,PW,0);
+  m.addColorStop(0,'#000');m.addColorStop(.62,'#000');m.addColorStop(.8,'#000a');m.addColorStop(1,'#0000');
+  o.fillStyle=m;o.fillRect(0,0,PW,H);
+  c.drawImage(off,0,0);
+
+  // ---- right column
+  const X=900,R=W-80,CW=R-X;
+
+  // store block
+  const lx=X,ly=64,ls=92;
+  const logo=imgs['images/44store.jpg'];
+  c.save();
+  if(T.style==='brutal'){c.fillStyle='#1a1a1a';rr(c,lx+6,ly+6,ls,ls,24);c.fill()}
+  rr(c,lx,ly,ls,ls,24);c.clip();
+  if(logo)drawCover(c,logo,lx,ly,ls,ls,.5,.5);
+  else{c.fillStyle='#fff';c.fillRect(lx,ly,ls,ls);c.fillStyle='#000';c.font=`900 48px ${FONT}`;c.textAlign='center';c.fillText('44',lx+ls/2,ly+ls/2+17)}
+  c.restore();
+  rr(c,lx,ly,ls,ls,24);c.lineWidth=T.style==='brutal'?5:4;
+  c.strokeStyle=T.style==='brutal'?'#1a1a1a':T.style==='outline'?'#fff':T.line;c.stroke();
+  c.textAlign='left';
+  c.fillStyle=T.ink;c.font=`900 54px ${FONT}`;c.fillText('44 Store',lx+ls+26,ly+46);
+  c.fillStyle=T.sub;c.font=`800 30px ${FONT}`;c.fillText('@'+STORE.instagram,lx+ls+26,ly+84);
+
+  // name
+  let fs=84;c.font=`900 ${fs}px ${FONT}`;
+  let lines=wrap(c,p.n,CW);
+  if(lines.length>2){fs=66;c.font=`900 ${fs}px ${FONT}`;lines=wrap(c,p.n,CW)}
+  lines=lines.slice(0,3);
+  c.fillStyle=T.ink;
+  let y=292;
+  lines.forEach(l=>{c.fillText(l,X,y);y+=fs*1.1});
+
+  // price
+  y=Math.max(y+14,430);
+  if(disc){
+    c.fillStyle=T.sub;c.font=`800 40px ${FONT}`;
+    const old=money(p.p)+' IQD',ow=c.measureText(old).width;
+    c.fillText(old,X,y);
+    c.fillRect(X-4,y-14,ow+8,4);
+    y+=96;
+    c.fillStyle=T.accent;c.font=`900 100px ${FONT}`;
+    const nt=money(k.sale);c.fillText(nt,X,y);
+    const nw=c.measureText(nt).width;
+    c.font=`900 42px ${FONT}`;c.fillText('IQD',X+nw+16,y);
+  }else{
+    y+=60;
+    c.fillStyle=T.ink;c.font=`900 100px ${FONT}`;
+    const nt=money(p.p);c.fillText(nt,X,y);
+    const nw=c.measureText(nt).width;
+    c.fillStyle=T.sub;c.font=`900 42px ${FONT}`;c.fillText('IQD',X+nw+16,y);
+  }
+
+  // discount / code strip
+  const by=700,bh=130;
+  if(disc){
+    const bw=270;
+    // % off chip
+    chip(c,T,X,by,bw,bh,k.pct+'% OFF');
+    // code box
+    const cx=X+bw+22,cw=R-cx;
+    c.save();
+    if(T.style==='brutal'){c.fillStyle='#1a1a1a';rr(c,cx+6,by+6,cw,bh,24);c.fill();c.fillStyle='#fff';rr(c,cx,by,cw,bh,24);c.fill();c.strokeStyle='#1a1a1a';c.lineWidth=5;rr(c,cx,by,cw,bh,24);c.stroke()}
+    else{c.fillStyle=T.panel;rr(c,cx,by,cw,bh,24);c.fill();c.setLineDash([16,12]);c.lineWidth=4;c.strokeStyle=T.style==='outline'?'#ffffff77':'#c9c9c9';rr(c,cx,by,cw,bh,24);c.stroke()}
+    c.restore();
+    c.textAlign='center';
+    c.fillStyle=T.sub;c.font=`800 26px ${FONT}`;c.fillText('USE CODE',cx+cw/2,by+44);
+    c.fillStyle=T.ink;c.font=`900 56px ${FONT}`;c.fillText(STORE.code,cx+cw/2,by+104);
+    c.textAlign='left';
+  }else{
+    const bw=R-X;
+    c.save();
+    if(T.style==='brutal'){c.fillStyle='#1a1a1a';rr(c,X+6,by+6,bw,bh,24);c.fill();c.fillStyle='#fff';rr(c,X,by,bw,bh,24);c.fill();c.strokeStyle='#1a1a1a';c.lineWidth=5;rr(c,X,by,bw,bh,24);c.stroke()}
+    else{c.fillStyle=T.panel;rr(c,X,by,bw,bh,24);c.fill();c.lineWidth=4;c.strokeStyle=T.line;rr(c,X,by,bw,bh,24);c.stroke()}
+    c.restore();
+    c.textAlign='center';c.fillStyle=T.ink;c.font=`900 44px ${FONT}`;
+    c.fillText(sold?'Sold out · thank you ♥':'Order on Instagram',X+bw/2,by+60);
+    c.fillStyle=T.sub;c.font=`800 30px ${FONT}`;c.fillText('@'+STORE.instagram,X+bw/2,by+102);
+    c.textAlign='left';
+  }
+}
+function chip(c,T,x,y,w,h,text){
+  c.save();
+  if(T.style==='chunky'){
+    c.fillStyle=T.accentDk;rr(c,x,y+8,w,h,24);c.fill();
+    c.fillStyle=T.accent;rr(c,x,y,w,h,24);c.fill();
+  }else if(T.style==='outline'){
+    c.fillStyle=T.accentDk;rr(c,x+8,y+8,w,h,24);c.fill();
+    c.fillStyle=T.accent;rr(c,x,y,w,h,24);c.fill();
+    c.strokeStyle='#fff';c.lineWidth=4;rr(c,x,y,w,h,24);c.stroke();
+  }else{
+    c.fillStyle='#1a1a1a';rr(c,x+6,y+6,w,h,24);c.fill();
+    c.fillStyle=T.accent;rr(c,x,y,w,h,24);c.fill();
+    c.strokeStyle='#1a1a1a';c.lineWidth=5;rr(c,x,y,w,h,24);c.stroke();
+  }
+  c.fillStyle=T.onAccent;c.font=`900 60px ${FONT}`;c.textAlign='center';
+  c.fillText(text,x+w/2,y+h/2+21);
+  c.restore();
+}
+
+/* ---------- UI ---------- */
+const grid=document.getElementById('grid');
+const items=()=>DATA.P.filter(p=>document.getElementById('sold').checked||!p.sold);
+function draw(){
+  grid.innerHTML='';
+  items().forEach(p=>{
+    const cv=document.createElement('canvas');grid.appendChild(cv);
+    render(cv,p,current,.5);
+  });
+}
+const tabs=document.getElementById('tabs');
+Object.entries(THEMES).forEach(([k,t])=>{
+  const b=document.createElement('button');b.className='tab'+(k===current?' on':'');b.textContent=t.label;
+  b.onclick=()=>{current=k;[...tabs.children].forEach(x=>x.classList.remove('on'));b.classList.add('on');draw()};
+  tabs.appendChild(b);
+});
+document.getElementById('sold').onchange=draw;
+
+/* ---------- banner / folder picker ---------- */
+const banner=document.getElementById('banner'),folder=document.getElementById('folder');
+function showBanner(msg){document.getElementById('bmsg').textContent=msg;banner.style.display='block'}
+document.getElementById('pick').onclick=()=>folder.click();
+folder.onchange=async()=>{
+  blobMap={};[...folder.files].forEach(f=>{blobMap[f.name.toLowerCase()]=URL.createObjectURL(f)});
+  await loadAll();draw();banner.style.display='none';
+};
+
+/* ---------- zip (store, no compression) ---------- */
+const crcT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=~0;for(let i=0;i<b.length;i++)c=crcT[(c^b[i])&255]^(c>>>8);return ~c>>>0};
+function zip(files){
+  const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  for(const f of files){
+    const nm=enc.encode(f.name),crc=crc32(f.data),sz=f.data.length;
+    const lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);
+    lh.setUint32(14,crc,true);lh.setUint32(18,sz,true);lh.setUint32(22,sz,true);lh.setUint16(26,nm.length,true);
+    parts.push(lh.buffer,nm,f.data);
+    const ch=new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);
+    ch.setUint32(16,crc,true);ch.setUint32(20,sz,true);ch.setUint32(24,sz,true);ch.setUint16(28,nm.length,true);ch.setUint32(42,off,true);
+    cen.push(ch.buffer,nm);
+    off+=30+nm.length+sz;
+  }
+  const csz=cen.reduce((a,b)=>a+b.byteLength,0);
+  const end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);
+  end.setUint32(12,csz,true);end.setUint32(16,off,true);
+  return new Blob([...parts,...cen,end.buffer],{type:'application/zip'});
+}
+
+/* ---------- download ---------- */
+const dl=document.getElementById('dl');
+dl.onclick=async()=>{
+  dl.disabled=true;const list=items(),files=[],tmp=document.createElement('canvas');
+  try{
+    for(let i=0;i<list.length;i++){
+      dl.textContent=`Rendering ${i+1}/${list.length}…`;
+      await new Promise(r=>setTimeout(r));
+      render(tmp,list[i],current,1);
+      const blob=await new Promise(r=>tmp.toBlob(r,'image/png'));
+      if(!blob)throw new Error('tainted');
+      const slug=list[i].n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+      files.push({name:`44store-${current}-${String(i+1).padStart(2,'0')}-${slug}.png`,data:new Uint8Array(await blob.arrayBuffer())});
+    }
+    const a=document.createElement('a');a.href=URL.createObjectURL(zip(files));a.download=`44store-${current}-cards.zip`;a.click();
+  }catch(e){
+    showBanner('Your browser blocks saving images from local files. Pick your "images" folder once and downloading will work.');
+    window.scrollTo(0,0);
+  }
+  dl.disabled=false;dl.textContent='⬇ Download all';
+};
+
+/* ---------- start ---------- */
+(async()=>{
+  try{await Promise.all(['600 20px','800 20px','900 20px'].map(f=>document.fonts.load(f+' Nunito')))}catch(e){}
+  await loadAll();draw();
+  if(location.protocol==='file:')showBanner('Opened from a local file: to enable downloads, pick your "images" folder once.');
+  else if(Object.values(imgs).every(v=>!v))showBanner('Images not found next to this file. Pick your "images" folder to load them.');
+})();
+</script></body></html>
