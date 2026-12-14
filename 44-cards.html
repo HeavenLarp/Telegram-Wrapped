@@ -131,7 +131,6 @@ function renderSplit(cv,p,key,scale){
   c.textAlign='left';
   c.fillStyle=T.ink;c.font=`900 54px ${FONT}`;c.fillText('44 Store',lx+ls+26,ly+46);
   c.fillStyle=T.sub;c.font=`800 30px ${FONT}`;c.fillText('@'+STORE.instagram,lx+ls+26,ly+84);
-  limTag(c,p,W-80,ly+19,T.accent,'#fff');
 
   // name
   let fs=84;c.font=`900 ${fs}px ${FONT}`;
@@ -163,7 +162,7 @@ function renderSplit(cv,p,key,scale){
   }
 
   // discount / code strip
-  const by=690,bh=124;
+  const by=670,bh=124;
   if(disc){
     const bw=300;
     // % off chip
@@ -179,6 +178,7 @@ function renderSplit(cv,p,key,scale){
     c.fillText(sold?'Sold out · thank you ♥':'Order on Instagram',X,by+56);
     c.fillStyle=T.sub;c.font=`800 32px ${FONT}`;c.fillText('@'+STORE.instagram,X,by+104);
   }
+  limTag(c,p,R,806,T.accent,'#fff');
 }
 function chip(c,T,x,y,w,h,text){
   c.save();
@@ -249,18 +249,15 @@ function renderAlt(cv,p,layout,scale){
 
   if(layout==='spot'){            // full-bleed photo, text left, gold sticker + coupon
     c.fillStyle='#000';c.fillRect(0,0,W,H);
-    if(im){const s=document.createElement('canvas');s.width=1060;s.height=H;
-      drawCover(s.getContext('2d'),im,0,0,1060,H);c.drawImage(s,W-1060,0)}
-    // eased fade: solid black behind the text, melting into the photo
-    const g=c.createLinearGradient(520,0,1220,0);
-    [[0,1],[.2,1],[.32,.96],[.45,.82],[.58,.6],[.7,.38],[.82,.18],[.92,.06],[1,0]].forEach(([o,a])=>g.addColorStop(o,`rgba(0,0,0,${a})`));
+    if(im){const s=document.createElement('canvas');s.width=1040;s.height=H;
+      drawCover(s.getContext('2d'),im,0,0,1040,H);c.drawImage(s,W-1040,0)}
+    // short eased fade: black under the text, photo fully visible past ~1000px
+    const g=c.createLinearGradient(560,0,1090,0);
+    [[0,1],[.15,1],[.26,.9],[.4,.66],[.55,.4],[.7,.18],[.85,.05],[1,0]].forEach(([o,a])=>g.addColorStop(o,`rgba(0,0,0,${a})`));
     c.fillStyle=g;c.fillRect(0,0,W,H);
-    // gentle overall shade on the photo so bright pictures sit like dark ones
-    c.fillStyle='rgba(0,0,0,.14)';c.fillRect(900,0,W-900,H);
     const X=80;
     storeBlock(c,X,64,84,'#fff','#b5b5b5','#ffffff',4);
-    limTag(c,p,760,79,'#ff2d3f','#fff');
-    let y=nameBlock(c,X,290,700,'#fff',84);
+    let y=nameBlock(c,X,290,560,'#fff',84);
     y=Math.max(y+70,432);
     priceBlock(c,X,y,p,k,disc,disc?GOLD:'#fff','#9a9a9a','#fff');
     if(disc){
@@ -284,6 +281,7 @@ function renderAlt(cv,p,layout,scale){
     }else{
       c.fillStyle='#fff';c.font=`900 40px ${FONT}`;c.fillText(msg,X,740);
     }
+    limTag(c,p,W-80,798,'#ff2d3f','#fff');
   }
 
   if(layout==='frame'){           // blue bg, round photo, coupon ticket
@@ -297,7 +295,6 @@ function renderAlt(cv,p,layout,scale){
     c.restore();
     const X=860,R=W-80;
     storeBlock(c,X,64,84,'#12324a','#4d7692','#12324a',4);
-    limTag(c,p,R,79,'#ff2d3f','#fff');
     let y=nameBlock(c,X,290,R-X,'#12324a',80);
     y=Math.max(y+70,432);
     priceBlock(c,X,y,p,k,disc,disc?'#ff2d3f':'#12324a','#6f93ad','#12324a');
@@ -308,6 +305,7 @@ function renderAlt(cv,p,layout,scale){
     }else{
       c.fillStyle='#12324a';c.font=`900 40px ${FONT}`;c.fillText(msg,X,740);
     }
+    limTag(c,p,R,798,'#ff2d3f','#fff');
   }
 
   if(layout==='panel'){           // cream page, photo right, black bottom bar
@@ -320,7 +318,6 @@ function renderAlt(cv,p,layout,scale){
     c.fillStyle='#111';c.fillRect(0,AH,W,BH);
     const X=80;
     storeBlock(c,X,54,84,'#111','#7a6e5e','#111',4);
-    limTag(c,p,PX-60,69,'#ff2d3f','#fff');
     let y=nameBlock(c,X,258,PX-X-60,'#111',78);
     y=Math.max(y+68,400);
     priceBlock(c,X,y,p,k,disc,disc?'#ff2d3f':'#111','#9a8f80','#111');
@@ -337,6 +334,7 @@ function renderAlt(cv,p,layout,scale){
     }else{
       c.textAlign='left';c.fillStyle='#fff';c.font=`900 40px ${FONT}`;c.fillText(msg,X,AH+BH/2+14);
     }
+    limTag(c,p,W-60,AH-84,'#ff2d3f','#fff');
   }
 }
 
