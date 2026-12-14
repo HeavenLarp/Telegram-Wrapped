@@ -32,7 +32,7 @@ header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:2px solid #
 <div id="grid"></div>
 
 <script>
-const DATA={"STORE":{"name":"44 Store","instagram":"44store.4","code":"HeavenX","currency":" IQD","currencyAfter":true,"defaultDiscount":20,"saleEnds":"2026-12-26T00:00:00"},"P":[{"n":"Fluffy Star Keychain","p":5000,"d":20,"img":"images/Fluffy-star-1.jpg","sold":false},{"n":"Doggy Keychain","p":10000,"d":0,"img":"images/dog-keychain-1.jpg","sold":false},{"n":"Angry & Sad","p":5000,"img":"images/angry-and-sad-1.jpg","sold":false},{"n":"Aesthetic Rings Set","p":10000,"img":"images/aesthetic-rings-set-1.jpg","sold":false},{"n":"Aesthetic & Cool Ring Set","p":10000,"img":"images/aesthetic-cool-ring-set-1.jpg","sold":false},{"n":"Ring Set","p":10000,"img":"images/ring-set-1.jpg","sold":false},{"n":"Flower Rings Set","p":10000,"d":50,"img":"images/flower-rings-set-1.jpg","sold":false},{"n":"Headphone Keychain","p":5000,"img":"images/headphone-keychain-1.jpg","sold":false},{"n":"Heart & Sword Necklace","p":5000,"img":"images/heart-sword-necklace-1.jpg","sold":false},{"n":"Cute Black Cat","p":5000,"img":"images/cute-black-cat-1.jpg","sold":false},{"n":"Black Ring Set","p":9000,"img":"images/black-ring-set-1.jpg","sold":false},{"n":"BERSERK Necklace","p":5000,"img":"images/berserk-necklace-2.jpg","sold":false},{"n":"Butterfly Red Ring Set","p":9000,"img":"images/butterfly-red-ring-set-1.jpg","sold":false},{"n":"Red Rings Set","p":12000,"img":"images/red-rings-set-1.jpg","sold":false},{"n":"Red Heart Necklace","p":5000,"img":"images/red-heart-necklace-1.jpg","sold":true},{"n":"Gothic Necklace","p":5000,"img":"images/gothic-necklace-1.jpg","sold":false},{"n":"Card Keychain","p":4000,"img":"images/card-keychain-1.jpg","sold":false},{"n":"Cute Squeezy Chicken","p":5000,"img":"images/squeezy-chicken-1.jpg","sold":false},{"n":"Dice Keychain","p":6000,"d":20,"img":"images/dice-keychain-1.jpg","sold":true},{"n":"Black Ring Set (Plain)","p":10000,"d":20,"img":"images/black-ring-set-plain-1.jpg","sold":true}]};
+const DATA={"STORE":{"name":"44 Store","instagram":"44store.4","code":"HeavenX","currency":" IQD","currencyAfter":true,"defaultDiscount":20,"saleEnds":"2026-12-26T00:00:00"},"P":[{"n":"Fluffy Star Keychain","p":5000,"d":20,"img":"images/Fluffy-star-1.jpg","sold":false,"b":""},{"n":"Doggy Keychain","p":10000,"d":0,"img":"images/dog-keychain-1.jpg","sold":false,"b":""},{"n":"Angry & Sad","p":5000,"img":"images/angry-and-sad-1.jpg","sold":false,"b":"Limited x2"},{"n":"Aesthetic Rings Set","p":10000,"img":"images/aesthetic-rings-set-1.jpg","sold":false,"b":""},{"n":"Aesthetic & Cool Ring Set","p":10000,"img":"images/aesthetic-cool-ring-set-1.jpg","sold":false,"b":""},{"n":"Ring Set","p":10000,"img":"images/ring-set-1.jpg","sold":false,"b":""},{"n":"Flower Rings Set","p":10000,"d":50,"img":"images/flower-rings-set-1.jpg","sold":false,"b":""},{"n":"Headphone Keychain","p":5000,"img":"images/headphone-keychain-1.jpg","sold":false,"b":"Limited x1"},{"n":"Heart & Sword Necklace","p":5000,"img":"images/heart-sword-necklace-1.jpg","sold":false,"b":""},{"n":"Cute Black Cat","p":5000,"img":"images/cute-black-cat-1.jpg","sold":false,"b":"Limited x1"},{"n":"Black Ring Set","p":9000,"img":"images/black-ring-set-1.jpg","sold":false,"b":""},{"n":"BERSERK Necklace","p":5000,"img":"images/berserk-necklace-2.jpg","sold":false,"b":"Limited x2"},{"n":"Butterfly Red Ring Set","p":9000,"img":"images/butterfly-red-ring-set-1.jpg","sold":false,"b":""},{"n":"Red Rings Set","p":12000,"img":"images/red-rings-set-1.jpg","sold":false,"b":"Limited x2"},{"n":"Red Heart Necklace","p":5000,"img":"images/red-heart-necklace-1.jpg","sold":true,"b":""},{"n":"Gothic Necklace","p":5000,"img":"images/gothic-necklace-1.jpg","sold":false,"b":""},{"n":"Card Keychain","p":4000,"img":"images/card-keychain-1.jpg","sold":false,"b":"Limited x2"},{"n":"Cute Squeezy Chicken","p":5000,"img":"images/squeezy-chicken-1.jpg","sold":false,"b":""},{"n":"Dice Keychain","p":6000,"d":20,"img":"images/dice-keychain-1.jpg","sold":true,"b":""},{"n":"Black Ring Set (Plain)","p":10000,"d":20,"img":"images/black-ring-set-plain-1.jpg","sold":true,"b":""}]};
 const STORE=DATA.STORE, W=1600, H=900;
 const FONT='Nunito, system-ui, sans-serif';
 
@@ -131,6 +131,7 @@ function renderSplit(cv,p,key,scale){
   c.textAlign='left';
   c.fillStyle=T.ink;c.font=`900 54px ${FONT}`;c.fillText('44 Store',lx+ls+26,ly+46);
   c.fillStyle=T.sub;c.font=`800 30px ${FONT}`;c.fillText('@'+STORE.instagram,lx+ls+26,ly+84);
+  limTag(c,p,W-80,ly+19,T.accent,'#fff');
 
   // name
   let fs=84;c.font=`900 ${fs}px ${FONT}`;
@@ -248,12 +249,17 @@ function renderAlt(cv,p,layout,scale){
 
   if(layout==='spot'){            // full-bleed photo, text left, gold sticker + coupon
     c.fillStyle='#000';c.fillRect(0,0,W,H);
-    if(im){const s=document.createElement('canvas');s.width=1000;s.height=H;
-      drawCover(s.getContext('2d'),im,0,0,1000,H);c.drawImage(s,W-1000,0)}
-    const g=c.createLinearGradient(560,0,1050,0);g.addColorStop(0,'#000');g.addColorStop(1,'#0000');
+    if(im){const s=document.createElement('canvas');s.width=1060;s.height=H;
+      drawCover(s.getContext('2d'),im,0,0,1060,H);c.drawImage(s,W-1060,0)}
+    // eased fade: solid black behind the text, melting into the photo
+    const g=c.createLinearGradient(520,0,1220,0);
+    [[0,1],[.2,1],[.32,.96],[.45,.82],[.58,.6],[.7,.38],[.82,.18],[.92,.06],[1,0]].forEach(([o,a])=>g.addColorStop(o,`rgba(0,0,0,${a})`));
     c.fillStyle=g;c.fillRect(0,0,W,H);
+    // gentle overall shade on the photo so bright pictures sit like dark ones
+    c.fillStyle='rgba(0,0,0,.14)';c.fillRect(900,0,W-900,H);
     const X=80;
     storeBlock(c,X,64,84,'#fff','#b5b5b5','#ffffff',4);
+    limTag(c,p,760,79,'#ff2d3f','#fff');
     let y=nameBlock(c,X,290,700,'#fff',84);
     y=Math.max(y+70,432);
     priceBlock(c,X,y,p,k,disc,disc?GOLD:'#fff','#9a9a9a','#fff');
@@ -291,6 +297,7 @@ function renderAlt(cv,p,layout,scale){
     c.restore();
     const X=860,R=W-80;
     storeBlock(c,X,64,84,'#12324a','#4d7692','#12324a',4);
+    limTag(c,p,R,79,'#ff2d3f','#fff');
     let y=nameBlock(c,X,290,R-X,'#12324a',80);
     y=Math.max(y+70,432);
     priceBlock(c,X,y,p,k,disc,disc?'#ff2d3f':'#12324a','#6f93ad','#12324a');
@@ -313,6 +320,7 @@ function renderAlt(cv,p,layout,scale){
     c.fillStyle='#111';c.fillRect(0,AH,W,BH);
     const X=80;
     storeBlock(c,X,54,84,'#111','#7a6e5e','#111',4);
+    limTag(c,p,PX-60,69,'#ff2d3f','#fff');
     let y=nameBlock(c,X,258,PX-X-60,'#111',78);
     y=Math.max(y+68,400);
     priceBlock(c,X,y,p,k,disc,disc?'#ff2d3f':'#111','#9a8f80','#111');
@@ -344,12 +352,23 @@ function lockup(c,x,y,labelCol,codeCol,lineCol,maxW,size,align){
   c.restore();return w;
 }
 
+
+function limTag(c,p,rx,y,bg,fg){
+  if(!p.b||p.sold)return;
+  const txt=p.b.toUpperCase().replace(/X\s*(\d+)/,'\u00d7$1');
+  c.save();
+  c.font=`900 28px ${FONT}`;if('letterSpacing' in c)c.letterSpacing='2px';
+  const w=Math.ceil(c.measureText(txt).width)+46,h=54,x=rx-w;
+  c.fillStyle=bg;rr(c,x,y,w,h,h/2);c.fill();
+  c.fillStyle=fg;c.textAlign='left';c.fillText(txt,x+23+1,y+h/2+10);
+  c.restore();
+}
 function snow(c){
   c.save();c.strokeStyle='#ffffff';c.fillStyle='#ffffff';c.lineCap='round';
-  const F=[[640,70,16,.5],[560,175,9,.35],[700,330,12,.4],[590,470,8,.3],[690,590,14,.45],[640,720,10,.35],[420,850,12,.35],[40,520,9,.3]];
+  const F=[[640,70,16,.5],[560,175,9,.35],[620,330,12,.4],[520,455,8,.3],[40,520,9,.3],[600,800,10,.35],[420,850,12,.35],[300,40,8,.3]];
   F.forEach(([x,y,r,a])=>{c.globalAlpha=a;c.lineWidth=3;
     for(let i=0;i<3;i++){const an=i*Math.PI/3;c.beginPath();c.moveTo(x-Math.cos(an)*r,y-Math.sin(an)*r);c.lineTo(x+Math.cos(an)*r,y+Math.sin(an)*r);c.stroke()}});
-  [[520,40,4],[610,260,3],[500,640,4],[720,820,3],[300,880,3],[760,430,3]].forEach(([x,y,r])=>{c.globalAlpha=.35;c.beginPath();c.arc(x,y,r,0,7);c.fill()});
+  [[520,40,4],[570,260,3],[500,640,4],[120,880,3],[300,880,3],[600,430,3]].forEach(([x,y,r])=>{c.globalAlpha=.35;c.beginPath();c.arc(x,y,r,0,7);c.fill()});
   c.restore();
 }
 function coupon(c,x,y,w,h,bg,ink,line){
