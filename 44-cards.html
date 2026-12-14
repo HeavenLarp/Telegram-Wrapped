@@ -164,30 +164,19 @@ function renderSplit(cv,p,key,scale){
   // discount / code strip
   const by=690,bh=124;
   if(disc){
-    const bw=310;
+    const bw=300;
     // % off chip
     chip(c,T,X,by,bw,bh,k.pct+'% OFF');
-    // code box
-    const cx=X+bw+22,cw=R-cx;
-    c.save();
-    if(T.style==='brutal'){c.fillStyle='#1a1a1a';rr(c,cx+6,by+6,cw,bh,24);c.fill();c.fillStyle='#fff';rr(c,cx,by,cw,bh,24);c.fill();c.strokeStyle='#1a1a1a';c.lineWidth=5;rr(c,cx,by,cw,bh,24);c.stroke()}
-    else{c.fillStyle=T.panel;rr(c,cx,by,cw,bh,24);c.fill();c.setLineDash([16,12]);c.lineWidth=4;c.strokeStyle=T.style==='outline'?'#ffffff77':'#c9c9c9';rr(c,cx,by,cw,bh,24);c.stroke()}
-    c.restore();
-    c.textAlign='center';
-    c.fillStyle=T.sub;c.font=`800 26px ${FONT}`;c.fillText('USE CODE',cx+cw/2,by+44);
-    c.fillStyle=T.ink;fit(c,STORE.code,900,56,cw-40);c.fillText(STORE.code,cx+cw/2,by+100);
+    // divider + boxless code
+    const dx=X+bw+34;
+    c.fillStyle=T.style==='outline'?'#ffffff44':T.style==='brutal'?'#1a1a1a':'#e0e0e0';c.fillRect(dx,by+8,4,bh-16);
+    lockup(c,dx+36,by+6,T.sub,T.ink,T.accent,R-dx-60,64);
     c.textAlign='left';
     c.fillStyle=T.sub;c.font=`800 28px ${FONT}`;c.fillText('Order on Instagram',X,by+bh+50);
   }else{
-    const bw=R-X;
-    c.save();
-    if(T.style==='brutal'){c.fillStyle='#1a1a1a';rr(c,X+6,by+6,bw,bh,24);c.fill();c.fillStyle='#fff';rr(c,X,by,bw,bh,24);c.fill();c.strokeStyle='#1a1a1a';c.lineWidth=5;rr(c,X,by,bw,bh,24);c.stroke()}
-    else{c.fillStyle=T.panel;rr(c,X,by,bw,bh,24);c.fill();c.lineWidth=4;c.strokeStyle=T.line;rr(c,X,by,bw,bh,24);c.stroke()}
-    c.restore();
-    c.textAlign='center';c.fillStyle=T.ink;c.font=`900 44px ${FONT}`;
-    c.fillText(sold?'Sold out · thank you ♥':'Order on Instagram',X+bw/2,by+60);
-    c.fillStyle=T.sub;c.font=`800 30px ${FONT}`;c.fillText('@'+STORE.instagram,X+bw/2,by+102);
-    c.textAlign='left';
+    c.textAlign='left';c.fillStyle=T.ink;c.font=`900 50px ${FONT}`;
+    c.fillText(sold?'Sold out · thank you ♥':'Order on Instagram',X,by+56);
+    c.fillStyle=T.sub;c.font=`800 32px ${FONT}`;c.fillText('@'+STORE.instagram,X,by+104);
   }
 }
 function chip(c,T,x,y,w,h,text){
@@ -269,9 +258,21 @@ function renderAlt(cv,p,layout,scale){
     y=Math.max(y+70,432);
     priceBlock(c,X,y,p,k,disc,disc?GOLD:'#fff','#9a9a9a','#fff');
     if(disc){
-      coupon(c,X,690,440,112,GOLD,'#000','#000');
       sticker(c,1380,190,130,.18,GOLD,'#000','#000',k.pct+'%','OFF');
-      c.textAlign='left';c.fillStyle='#b5b5b5';c.font=`800 28px ${FONT}`;c.fillText('Order on Instagram',X,852);
+      // soft shade so the tag stays readable
+      const sg=c.createLinearGradient(0,620,0,H);sg.addColorStop(0,'#0000');sg.addColorStop(1,'#000a');
+      c.fillStyle=sg;c.fillRect(900,620,700,280);
+      // glass code tag, bottom right
+      c.font=`900 58px ${FONT}`;const cwid=Math.ceil(c.measureText(STORE.code).width);
+      const tw=cwid+84,th=118,tx=W-80-tw,ty=H-64-th;
+      c.fillStyle='#000000b8';rr(c,tx,ty,tw,th,22);c.fill();
+      c.lineWidth=4;c.strokeStyle=GOLD;rr(c,tx,ty,tw,th,22);c.stroke();
+      c.textAlign='left';if('letterSpacing' in c)c.letterSpacing='4px';
+      c.fillStyle=GOLD;c.font=`800 24px ${FONT}`;c.fillText('USE CODE',tx+42,ty+42);
+      if('letterSpacing' in c)c.letterSpacing='0px';
+      c.fillStyle='#fff';c.font=`900 58px ${FONT}`;c.fillText(STORE.code,tx+42,ty+97);
+      // order line, bottom left
+      c.fillStyle='#b5b5b5';c.font=`800 32px ${FONT}`;c.fillText('Order on Instagram',X,H-64);
     }else{
       c.fillStyle='#fff';c.font=`900 40px ${FONT}`;c.fillText(msg,X,740);
     }
@@ -293,15 +294,8 @@ function renderAlt(cv,p,layout,scale){
     priceBlock(c,X,y,p,k,disc,disc?'#ff2d3f':'#12324a','#6f93ad','#12324a');
     if(disc){
       sticker(c,690,170,118,.2,'#ff2d3f','#fff','#b80f20',k.pct+'%','OFF');
-      // ticket
-      const bw=R-X,by=690,bh=118;
-      c.fillStyle='#b9d9ee';rr(c,X,by+8,bw,bh,22);c.fill();
-      c.fillStyle='#fff';rr(c,X,by,bw,bh,22);c.fill();
-      c.save();c.setLineDash([14,10]);c.lineWidth=3;c.strokeStyle='#9ec3dc';rr(c,X+10,by+10,bw-20,bh-20,14);c.stroke();c.restore();
-      c.fillStyle='#dff1ff';c.beginPath();c.arc(X,by+bh/2,20,0,7);c.fill();c.beginPath();c.arc(R,by+bh/2,20,0,7);c.fill();
-      c.textAlign='left';c.fillStyle='#6f93ad';c.font=`800 26px ${FONT}`;c.fillText('USE CODE',X+44,by+46);
-      c.fillStyle='#12324a';fit(c,STORE.code,900,58,bw-90);c.fillText(STORE.code,X+44,by+96);
-      c.fillStyle='#4d7692';c.font=`800 28px ${FONT}`;c.fillText('Order on Instagram',X,by+bh+58);
+      lockup(c,X,640,'#6f93ad','#12324a','#ff2d3f',R-X,66);
+      c.textAlign='left';c.fillStyle='#4d7692';c.font=`800 30px ${FONT}`;c.fillText('Order on Instagram',X,H-64);
     }else{
       c.fillStyle='#12324a';c.font=`900 40px ${FONT}`;c.fillText(msg,X,740);
     }
@@ -322,16 +316,30 @@ function renderAlt(cv,p,layout,scale){
     priceBlock(c,X,y,p,k,disc,disc?'#ff2d3f':'#111','#9a8f80','#111');
     if(disc){
       sticker(c,PX+140,150,112,-.2,'#ff2d3f','#fff','#111',k.pct+'%','OFF');
-      // code tag in the bar
-      const tw=440,ty=AH+20,th=80;
+      // compact code tag in the bar
+      c.font=`800 24px ${FONT}`;const lw=c.measureText('USE CODE').width;
+      const s=fit(c,STORE.code,900,50,400);const cw=c.measureText(STORE.code).width;
+      const tw=Math.ceil(26+lw+22+cw+26),ty=AH+20,th=80;
       c.fillStyle=GOLD;rr(c,X,ty,tw,th,16);c.fill();
-      c.textAlign='left';c.fillStyle='#000';c.font=`800 24px ${FONT}`;c.fillText('USE CODE',X+26,ty+48);
-      const s=fit(c,STORE.code,900,50,tw-190);c.fillText(STORE.code,X+170,ty+th/2+s*0.35);
+      c.textAlign='left';c.fillStyle='#000';c.font=`800 24px ${FONT}`;c.fillText('USE CODE',X+26,ty+th/2+8);
+      c.font=`900 ${s}px ${FONT}`;c.fillText(STORE.code,X+26+lw+22,ty+th/2+s*0.35);
       c.textAlign='right';c.fillStyle='#fff';c.font=`800 30px ${FONT}`;c.fillText('Order on Instagram',W-80,AH+BH/2+11);
     }else{
       c.textAlign='left';c.fillStyle='#fff';c.font=`900 40px ${FONT}`;c.fillText(msg,X,AH+BH/2+14);
     }
   }
+}
+
+function lockup(c,x,y,labelCol,codeCol,lineCol,maxW,size,align){
+  c.save();c.textAlign='left';
+  if('letterSpacing' in c)c.letterSpacing='4px';
+  c.fillStyle=labelCol;c.font=`800 26px ${FONT}`;c.fillText('USE CODE',x,y+30);
+  if('letterSpacing' in c)c.letterSpacing='0px';
+  const s=fit(c,STORE.code,900,size,maxW);c.fillStyle=codeCol;
+  c.fillText(STORE.code,x,y+30+s*1.0+6);
+  const w=c.measureText(STORE.code).width;
+  c.fillStyle=lineCol;rr(c,x,y+30+s+22,w,8,4);c.fill();
+  c.restore();return w;
 }
 function coupon(c,x,y,w,h,bg,ink,line){
   fit(c,STORE.code,900,56,w-72);
