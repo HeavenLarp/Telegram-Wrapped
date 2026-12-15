@@ -161,7 +161,7 @@ const MUSIC='images/gold.m4a',MUSIC_START=46;
 /* song per wrap: give a section its own file to switch songs when the visitor opens it */
 const SONGS={all:MUSIC,ch:MUSIC,gr:MUSIC,sp:MUSIC};
 /* ===== people who left: add {name,img} here, bubbles resize automatically ===== */
-const FAREWELL=[{name:'Ferrets🐾',img:'images/users/ferrets.jpg'},{name:'Arima',img:'images/users/arima.jpg'},{name:'𝕷𝖆𝖎𝖙𝖍',img:'images/users/laith.jpg'}];
+const FAREWELL=[{name:'Ali',img:'images/users/Ali.jpg'},{name:'يويو ببجي',img:'images/users/yoyo.jpg'},{name:'Karz',img:'images/users/karz.jpg'}];
 let AC,mg,mix,mu,nb,fv;
 function ac(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();mix=AC.createGain();an=AC.createAnalyser();an.fftSize=256;an.smoothingTimeConstant=.8;mix.connect(an);mix.connect(AC.destination);FD=new Uint8Array(an.frequencyBinCount);mg=AC.createGain();mg.gain.value=.3;mg.connect(mix);nb=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return AC}
 const nz=(t,dur,f0,f1,v,ty='bandpass')=>{const s=AC.createBufferSource(),f=AC.createBiquadFilter(),q=AC.createGain();s.buffer=nb;s.loop=true;f.type=ty;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);q.gain.setValueAtTime(.0001,t);q.gain.exponentialRampToValueAtTime(v,t+dur*.35);q.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(q);q.connect(mg);s.start(t);s.stop(t+dur+.05)};
