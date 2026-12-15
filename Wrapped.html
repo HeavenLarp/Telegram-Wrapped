@@ -161,7 +161,7 @@ const MUSIC='images/gold.m4a',MUSIC_START=46;
 /* song per wrap: give a section its own file to switch songs when the visitor opens it */
 const SONGS={all:MUSIC,ch:MUSIC,gr:MUSIC,sp:MUSIC};
 /* ===== people who left: add {name,img} here, bubbles resize automatically ===== */
-const FAREWELL=[{name:'Ali',img:'images/users/Ali.jpg'},{name:'يويو ببجي',img:'images/users/yoyo.jpg'},{name:'Karz',img:'images/users/karz.jpg'}];
+const FAREWELL=[{name:'Karz',img:'images/users/karz.jpg'},{name:'يويو ببجي',img:'images/users/yoyo.jpg'},{name:'Ali',img:'images/users/Ali.jpg'}];
 let AC,mg,mix,mu,nb,fv;
 function ac(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();mix=AC.createGain();an=AC.createAnalyser();an.fftSize=256;an.smoothingTimeConstant=.8;mix.connect(an);mix.connect(AC.destination);FD=new Uint8Array(an.frequencyBinCount);mg=AC.createGain();mg.gain.value=.3;mg.connect(mix);nb=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return AC}
 const nz=(t,dur,f0,f1,v,ty='bandpass')=>{const s=AC.createBufferSource(),f=AC.createBiquadFilter(),q=AC.createGain();s.buffer=nb;s.loop=true;f.type=ty;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);q.gain.setValueAtTime(.0001,t);q.gain.exponentialRampToValueAtTime(v,t+dur*.35);q.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(q);q.connect(mg);s.start(t);s.stop(t+dur+.05)};
@@ -198,7 +198,10 @@ const WORDS=[
   I know this year was a tough year for all of us but after all it never ends this suffering will always pay off no matter how it longs , you will get what you want and what you deserve 
 I know it may sound crazy but i believe one day we will get through it 
 All the love for you guys ❤️🙏`},
- {name:'Mustafa Ali',role:'Admin',img:'images/people/adminone.jpg',speech:`What a time, that was a long year.`}
+ {name:'Mustafa Ali',role:'Admin',img:'images/people/adminone.jpg',speech:`What a time, that was a long year. 2027 will definitely be your year champ,
+ keep up the passion keep up the belief, because we can only get on step at a time toward greatness so walk on this earth with intention,
+ pour your every little day your every little hour into being the best you, 2026 is no longer there, yet let's make 2027 counts,
+ you know exactly what you want and you know what you gotta do so go all in for  it champ 💕`}
 ];
 const NEWYEAR='2027-01-01T00:00:00';   /* countdown target (the visitor's local time) */
 PL.push(...Object.values(MENU_IMG),'images/44store.jpg',...WORDS.map(w=>w.img));
