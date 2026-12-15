@@ -11,7 +11,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #grain{position:fixed;inset:0;opacity:.07;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
 .btn{background:var(--b);color:#fff;font-weight:900;padding:13px 26px;border-radius:20px;text-decoration:none;box-shadow:0 8px 30px #2f84ff55;transition:.2s}
 .btn:active{transform:scale(.95)}.btn.g{background:#ffffff18;box-shadow:none;border:2px solid var(--bd)}
-.lg{object-fit:cover;border-radius:22%;border:2px solid var(--bd);box-shadow:0 18px 50px #00000088}
+.lg{object-fit:cover;border-radius:50%;border:2px solid var(--bd);box-shadow:0 18px 50px #00000088}
 #ld,#st{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 #st{display:none}
 #ld>div{text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px;animation:up .9s both}
@@ -92,7 +92,7 @@ a.it{color:inherit;text-decoration:none}
 #mn{position:fixed;inset:0;overflow-y:auto;z-index:5;display:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none;background:var(--bg);color:var(--tx)}#mn::-webkit-scrollbar{display:none}
 .mw2{max-width:480px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top,0px)) 16px calc(200px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px}
 .hc{background:var(--card);border:2px solid var(--bd);border-radius:24px;padding:26px 20px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center;animation:up .6s both}
-.hc img{width:84px;height:84px;border-radius:22px;object-fit:cover}.hc h1{font-size:24px;font-weight:900}.hc p{font-size:14px;font-weight:600;color:var(--tx2);line-height:1.6}
+.hc img{width:84px;height:84px;border-radius:50%;object-fit:cover}.hc h1{font-size:24px;font-weight:900}.hc p{font-size:14px;font-weight:600;color:var(--tx2);line-height:1.6}
 .pbtn{margin-top:4px;background:var(--b);color:#fff;font-weight:800;font-size:15px;padding:12px 26px;border-radius:20px;transition:transform .15s}.pbtn:active{transform:scale(.96)}
 .sh2{font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--tx2);margin:14px 6px 0;display:flex;align-items:center;gap:8px}.sh2 .arr{color:var(--b);font-size:1rem;display:inline-block;animation:bob 1.1s ease-in-out infinite}
 .bd{display:flex;align-items:center;gap:12px;padding:9px 14px 9px 9px;min-height:62px;border-radius:20px;border:2px solid var(--bd);background:var(--card);color:var(--tx);text-decoration:none;cursor:pointer;transition:border-color .2s,transform .15s;animation:up .6s both;animation-delay:calc(var(--i)*.06s + .1s)}
@@ -101,10 +101,10 @@ a.it{color:inherit;text-decoration:none}
 .nr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bt{flex:1;min-width:0}.bt b{display:block;font-size:15px;font-weight:900;overflow-wrap:anywhere;line-height:1.25}.bt small{font-size:12px;font-weight:700;color:var(--tx2)}
 .bd>i{font-style:normal;color:#9aa6af;font-size:1.4rem;font-weight:900}
 .tg{display:inline-block;background:var(--red);color:#fff;font-size:.6rem;font-weight:900;letter-spacing:.8px;padding:3px 8px;border-radius:7px;flex:none}
-.bd.sp .ci{border-radius:14px;background:var(--red);color:#fff}
+.bd.sp .ci{border-radius:50%;background:var(--red);color:#fff}
 .bd.add{border-style:dashed;background:transparent}.bd.add .ci{font-size:1.8rem;font-weight:700}
 #pr{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(480px,calc(100% - 24px));transform:translateX(-50%);z-index:30;display:none;background:var(--card);border:2px solid var(--bd);border-radius:22px;box-shadow:0 10px 36px #14202b26;color:var(--tx);cursor:pointer;animation:pup .6s cubic-bezier(.2,.8,.2,1) both}@keyframes pup{from{opacity:0;transform:translate(-50%,40px)}}
-#pr .pi{display:flex;gap:12px;padding:10px}#pr .pp{position:relative;width:min(30vw,120px);aspect-ratio:1;flex:none;border-radius:14px;overflow:hidden;border:2px solid var(--bd);background:var(--bg)}
+#pr .pi{display:flex;gap:12px;padding:10px}#pr .pp{position:relative;width:min(30vw,120px);aspect-ratio:1;flex:none;border-radius:50%;overflow:hidden;border:2px solid var(--bd);background:var(--bg)}
 #pr .pp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}#pr .pp img.on{opacity:1}
 #pr .pt{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:5px;padding-right:24px}#pr small{color:var(--red);font-weight:900;font-size:.64rem;letter-spacing:1px;text-transform:uppercase}
 #pr b{font-size:.98rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pr .pl{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
@@ -115,7 +115,7 @@ a.it{color:inherit;text-decoration:none}
 #ad{position:fixed;inset:0;z-index:40;background:#14202b77;display:none;align-items:flex-end;justify-content:center}#ad .shx{width:min(480px,100%);background:var(--card);color:var(--tx);border:2px solid var(--bd);border-radius:24px 24px 0 0;padding:22px 18px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px;animation:up .4s both}
 #ad .msg{background:var(--bg);border:2px dashed var(--bd);border-radius:16px;padding:12px;font-weight:800}#ad .ag{font-size:.84rem;color:var(--tx2);font-weight:700;line-height:1.5}#ad .btn.g{background:var(--bg);color:var(--tx);border:2px solid var(--bd)}
 #fr::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(96px + env(safe-area-inset-top,0px));background:linear-gradient(#000b,transparent);z-index:8;pointer-events:none}
-#hd{position:absolute;top:calc(24px + env(safe-area-inset-top,0px));left:12px;z-index:9;display:flex;align-items:center;gap:8px;font-weight:800;font-size:.85rem;max-width:58%;height:32px}#hd img{width:30px;height:30px;border-radius:9px;object-fit:cover}#hd b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 6px #000a}
+#hd{position:absolute;top:calc(24px + env(safe-area-inset-top,0px));left:12px;z-index:9;display:flex;align-items:center;gap:8px;font-weight:800;font-size:.85rem;max-width:58%;height:32px}#hd img{width:30px;height:30px;border-radius:50%;object-fit:cover}#hd b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 6px #000a}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
 
 .cdw{background:#14202b;color:#fff;border-radius:24px;padding:16px 14px 14px;text-align:center;position:relative;overflow:hidden;box-shadow:0 10px 34px #14202b30}
@@ -132,7 +132,7 @@ a.it{color:inherit;text-decoration:none}
 
 @keyframes aura{to{transform:translate(8%,6%) rotate(12deg) scale(1.1)}}
 .wh{position:relative;display:flex;align-items:center;gap:14px}
-.av{position:relative;width:78px;height:78px;border-radius:22px;overflow:hidden;background:#ffffff22;display:grid;place-items:center;font-weight:900;font-size:2rem;flex:none;box-shadow:0 0 0 2px #ffffff40}
+.av{position:relative;width:78px;height:78px;border-radius:50%;overflow:hidden;background:#ffffff22;display:grid;place-items:center;font-weight:900;font-size:2rem;flex:none;box-shadow:0 0 0 2px #ffffff40}
 .av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .wh b{display:block;font-size:1.12rem;font-weight:900;margin-bottom:6px}
 .rt{display:inline-block;font-size:.68rem;font-weight:900;letter-spacing:1px;text-transform:uppercase;padding:4px 11px;border-radius:99px;background:#5ee6a8;color:#06301f}.rt.ow{background:#ffd36b;color:#3a2a00}
@@ -201,7 +201,8 @@ All the love for you guys ❤️🙏`},
  {name:'Mustafa Ali',role:'Admin',img:'images/people/adminone.jpg',speech:`What a time, that was a long year. 2027 will definitely be your year champ,
  keep up the passion keep up the belief, because we can only get one step at a time toward greatness so walk on this earth with intention,
  pour your every little day your every little hour into being the best you, 2026 is no longer there, yet let's make 2027 count,
- you know exactly what you want and you know what you gotta do so go all in for  it champ 💕`}
+ you know exactly what you want and you know what you gotta do so go all in for  it champ 💕`},
+ {name:'Your Name',role:'Admin',img:'images/people/admintwo.jpg',speech:`Write your speech here. Use a new line for a new paragraph.`}
 ];
 const NEWYEAR='2027-01-01T00:00:00';   /* countdown target (the visitor's local time) */
 PL.push(...Object.values(MENU_IMG),'images/44store.jpg',...WORDS.map(w=>w.img));
@@ -279,7 +280,7 @@ function build(seg){
  S(222,`<small class="r">Month by month</small><h2 class="r" style="--i:1">${['January','February','March','April','May','June','July','August','September','October','November','December'][mi]} was your peak</h2><div class="ch r" style="--i:2">${D.months.map((v,i)=>`<div class="${i===mi?'pk':''}"><span class="mv" style="--i:${i}">${v}</span><i style="height:${v/mx(D.months)*85}%;--i:${i}"></i><span>${NM[i+1][0]}</span></div>`).join('')}</div><small class="r" style="--i:3">${fmt(mx(D.months))} posts in a single month</small>`);
  S(235,`<small class="r">Busiest day</small><div class="big r" style="--i:1;font-size:3.2rem;letter-spacing:-1px">${pd(D.bday.d)}</div><h2 class="r" style="--i:2">${D.bday.n} posts in 24 hours</h2><div class="card r" style="--i:3"><small>🔥 Longest streak</small><h2 style="margin-top:4px"><span data-c="${D.streak.n}">0</span> days in a row</h2><small>${pd(D.streak.a)} → ${pd(D.streak.b)}</small></div>`);
  const h12=i=>(i%12||12)+(i<12?'a':'p'),H12=i=>(i%12||12)+(i<12?' AM':' PM'),tod=[['🌅','Morning','6am–12pm',6,12],['☀️','Afternoon','12–6pm',12,18],['🌙','Evening','6pm–12am',18,24],['🦉','Night','12–6am',0,6]].map(a=>[...a,D.hours.slice(a[3],a[4]).reduce((x,y)=>x+y,0)]),tw=mx(tod.map(a=>a[5]));
- S(248,`<small class="r">When the channel lives</small><h2 class="r" style="--i:1">Peak hour: ${H12(pk)}</h2><div class="ch r" style="--i:2;height:150px;gap:2px">${D.hours.map((v,i)=>`<div class="${i===pk?'pk':''}"><i style="height:${v/mx(D.hours)*100}%;--i:${i*.4}"></i><span>${i%3===0?h12(i):''}</span></div>`).join('')}</div><div class="cards4 r" style="--i:3">${tod.map(a=>`<div class="${a[5]===tw?'w':''}"><em>${a[0]}</em><b>${Math.round(a[5]/T*100)}%</b><small>${a[1]}<br>${a[2]}</small></div>`).join('')}</div><small class="r" style="--i:4">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][D.wd.indexOf(mx(D.wd))]} is the busiest weekday</small>`);
+ S(248,`<small class="r">When the channel lives</small><h2 class="r" style="--i:1">Peak hour: ${H12(pk)}</h2><div class="r" style="--i:2"><div class="ch" style="height:110px;gap:2px">${D.hours.map((v,i)=>`<div class="${i===pk?'pk':''}"><i style="height:${v/mx(D.hours)*100}%;--i:${i*.4}"></i></div>`).join('')}</div><div class="chl">${[0,3,6,9,12,15,18,21].map(i=>`<span>${H12(i)}</span>`).join('')}</div></div><div class="cards4 r" style="--i:3">${tod.map(a=>`<div class="${a[5]===tw?'w':''}"><em>${a[0]}</em><b>${Math.round(a[5]/T*100)}%</b><small>${a[1]}<br>${a[2]}</small></div>`).join('')}</div><small class="r" style="--i:4">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][D.wd.indexOf(mx(D.wd))]} is the busiest weekday</small>`);
  const kl={photo:['📷','Photos'],video_file:['🎬','Videos'],sticker:['🎭','Stickers'],audio_file:['🎵','Audio'],animation:['👾','GIFs'],video_message:['⭕','Round videos'],voice_message:['🎙','Voice'],poll:['📊','Polls'],text:['💬','Text only']},ks=Object.entries(k).sort((a,b)=>b[1]-a[1]);
  S(228,`<small class="r">What you post</small><h2 class="r" style="--i:1">Photos rule the feed</h2><div class="mix">${ks.map(([n,v],i)=>`<div class="r" style="--i:${i+2}"><span>${kl[n][0]} ${kl[n][1]}</span><div class="bar" style="width:${v/ks[0][1]*100}%;animation-delay:${.5+i*.1}s"></div><span style="text-align:right">${fmt(v)}</span></div>`).join('')}</div>`);
  S(200,`<small class="r">Who posts the most</small><h2 class="r" style="--i:1">Top ${D.authors.length} authors</h2><div class="list">${D.authors.map((a,i)=>`<div class="it r" style="--i:${i*.5+2}"><span class="n">${i+1}</span>${av(a[0],34)}<span class="t" dir="auto">${esc(a[0])}</span><span class="v">${fmt(a[1])}</span></div>`).join('')}</div>`);
