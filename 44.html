@@ -209,6 +209,18 @@ header{background:#fff;border-bottom:2px solid var(--line)}
 .pk .pi{position:relative;padding:10px 12px 14px}
 .pk .pn{position:absolute;right:12px;bottom:12px;font-weight:900;font-size:.8rem;color:var(--tx2)}
 .pk small{max-width:100%}
+
+/* ===== deep link: highlight + fake tap + copy-link button ===== */
+.pk{position:relative}
+.card.spot,.pk.spot{border-color:var(--red);z-index:2;animation:spot 1s ease-in-out infinite}
+.pk.spot{animation-name:spotpk}
+@keyframes spot{0%,100%{transform:scale(1);box-shadow:0 0 0 0 #ff2d3f66}50%{transform:scale(1.04);box-shadow:0 0 0 10px #ff2d3f1f}}
+@keyframes spotpk{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+.card.tap,.pk.tap{transform:scale(.94)!important;border-color:var(--red);transition:transform .15s}
+.rip{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:var(--red);opacity:.55;pointer-events:none;z-index:5;animation:rip .45s ease-out both}
+@keyframes rip{to{transform:scale(9);opacity:0}}
+.lnk{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;padding:13px;border-radius:16px;border:2px solid var(--line);background:#fff;color:var(--tx);font-weight:900;font-size:.95rem}
+.lnk:active{transform:scale(.97)}
 </style></head>
 <body>
 <canvas id="bg"></canvas><div id="vig"></div><canvas id="snow"></canvas>
@@ -312,7 +324,8 @@ const PRODUCTS = [
   { id:"flower-rings-set", name:"Flower Rings Set", cat:"rings", price:10000, discount:50, badge:"",
     images:["images/flower-rings-set-1.jpg", "images/flower-rings-set-2.jpg", "images/flower-rings-set-3.jpg", "images/flower-rings-set-4.jpg"],
     desc:"Flower rings set 🌼 🌺\n\nسعر السيت 10.000 دينار عراقي\n\nيتوفر توصيل الى جميع محافظات العراق 🚚\nللطلب مراسلة الصفحة 📩" },
-  { id:"headphone-keychain", name:"Headphone Keychain", cat:"keychains", price:5000, badge:"Limited x1",
+  // SOLD OUT: shown at the end of the list, greyed out, with a SOLD stamp. Delete sold:true to put it back on sale.
+  { id:"headphone-keychain", name:"Headphone Keychain", cat:"keychains", price:5000, sold:true, badge:"",
     images:["images/headphone-keychain-1.jpg", "images/headphone-keychain-2.jpg", "images/headphone-keychain-3.jpg"],
     desc:"Headphone keychain 🎧\nميدليات السماعات\nبالالوان (الاسود/الفضي)\n\nسعر الميدالية الواحدة 5.000 دينار عراقي\n\nيتوفر توصيل الى جميع محافظات العراق 🚚\nللطلب مراسلة الصفحة 📩" },
   { id:"heart-sword-necklace", name:"Heart & Sword Necklace", cat:"necklaces", price:5000, badge:"",
@@ -463,10 +476,14 @@ markMenu();
 /* ---------- detail sheet ---------- */
 const sheet=$('#sheet'),panel=$('#panel');
 let autoTimer=null,autoStopped=false;
+/* ---------- item links: page.html#item-id ---------- */
+const linkFor=id=>location.href.split('#')[0]+'#'+id;
+const setHash=id=>{try{history.replaceState(null,'','#'+id)}catch(e){}};
+const clearHash=()=>{try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}};
 const igSvg='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="#fff"/></svg>';
 
 function openSheet(i){
-  const p=typeof i==='object'?i:PRODUCTS[i],c=calc(p),n=p.images.length;
+  const p=typeof i==='object'?i:PRODUCTS[i],c=calc(p),n=p.images.length,hid=p.hid||p.id;
   panel.innerHTML=`
     <div style="position:relative">
       <div class="car" id="car">${p.images.map(src=>`<div class="sld"><img src="${esc(src)}" alt="${esc(p.name)}" draggable="false"></div>`).join('')}</div>
@@ -483,7 +500,9 @@ function openSheet(i){
       <p class="desc" dir="auto">${esc(p.desc)}</p>${p.extra||''}
       ${p.sold?`<div class="how">✅ Sold out. Thank you to everyone who ordered!</div>`:c.has?`<div class="how">🎁 Message us on Instagram and say the code <b>${esc(STORE.code)}</b> to get your discount. The code is required for every order, including orders from this store.</div>`:`<div class="how">🎁 Message us on Instagram to order this item.</div>`}
       ${p.sold?`<div class="order" style="background:#9a9a9a;box-shadow:none;pointer-events:none">Sold ✔</div>`:`<a class="order" id="order" href="${IG}" target="_blank" rel="noopener">${igSvg}${p.orderLabel||'Order on Instagram'}</a>`}
+      ${hid?`<button class="lnk" id="lnk">🔗 Copy link to this item</button>`:''}
     </div>`;
+  if(hid){setHash(hid);$('#lnk').onclick=()=>copy(linkFor(hid),'Link copied 🔗')}
   sheet.classList.add('open');document.body.classList.add('lock');sheet.scrollTop=0;
   const car=$('#car');
   car.addEventListener('scroll',()=>{
@@ -534,8 +553,8 @@ function setupZoom(car){
   resetZoom=()=>items.forEach(i=>i.reset());
 }
 function stopAuto(){autoStopped=true;clearTimeout(autoTimer)}
-function closeSheet(){stopAuto();sheet.classList.remove('open');document.body.classList.remove('lock')}
-$('#close').onclick=closeSheet;
+function closeSheet(keepHash){stopAuto();sheet.classList.remove('open');document.body.classList.remove('lock');if(keepHash!==true)clearHash()}
+$('#close').onclick=()=>closeSheet();
 sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
 addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();setMenu(false);hm.classList.remove('open')}if(sheet.classList.contains('open')&&$('#pv')){if(e.key==='ArrowLeft')$('#pv').click();if(e.key==='ArrowRight')$('#nx').click()}});
 
@@ -576,7 +595,7 @@ function openPack(i){
   const k=PACKS[i],c=packCalc(k);
   const imgs=(k.image?[k.image]:[]).concat(c.its.map(x=>x.images[0]));
   const rows=c.its.map(x=>{const q=calc(x);return `<div class="pl" data-pid="${esc(x.id)}" style="cursor:pointer"><img src="${esc(x.images[0])}" alt=""><span>${esc(x.name)}</span><div>${q.has?`<s>${money(x.price)}</s>`:''}${money(q.sale)} ›</div></div>`}).join('');
-  openSheet({name:k.name,images:imgs,price:c.orig,salePrice:c.tot,badge:c.its.length+' items',desc:k.tag||'',
+  openSheet({hid:'pack-'+k.id,name:k.name,images:imgs,price:c.orig,salePrice:c.tot,badge:c.its.length+' items',desc:k.tag||'',
     extra:`<p class="desc" style="margin:12px 0 4px;font-weight:900">What's inside · tap an item to see it</p>${rows}`,orderLabel:'Order this pack on Instagram'});
 }
 panel.addEventListener('click',e=>{const r=e.target.closest('.pl[data-pid]');if(r){const j=PRODUCTS.findIndex(x=>x.id===r.dataset.pid);if(j>-1)openSheet(j)}});
@@ -618,5 +637,33 @@ function burst(){const cols=['#ff2d3f','#1ba4f5','#12a85a','#ffd36b','#ff2d3f'];
   for(const s of flakes){s.d+=.01;s.y+=s.v;s.x+=Math.sin(s.d)*.6;if(s.y>SH+5){s.y=-5;s.x=Math.random()*SW}sx.beginPath();sx.arc(s.x,s.y,s.r,0,6.28);sx.fill()}
   bits=bits.filter(b=>{b.x+=b.vx;b.y+=b.vy;b.vy+=.4;b.vx*=.98;b.rot+=.2;b.l++;sx.save();sx.translate(b.x,b.y);sx.rotate(b.rot);sx.fillStyle=b.c;sx.globalAlpha=Math.max(0,1-b.l/70);sx.fillRect(-b.s/2,-b.s/4,b.s,b.s/2);sx.restore();return b.l<70});
   requestAnimationFrame(f)})();
+
+/* ---------- deep links: opens the store, scrolls to the item, highlights it, taps it ---------- */
+let routeRun=0;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const scrollSettled=(max=2600)=>new Promise(res=>{let last=-1,same=0;const t0=Date.now();(function chk(){const y=scrollY;same=y===last?same+1:0;last=y;if(same>=6||Date.now()-t0>max)res();else setTimeout(chk,50)})()});
+async function goToHash(first){
+  const id=decodeURIComponent(location.hash.slice(1)).trim().toLowerCase();if(!id)return;
+  const isPack=id.startsWith('pack-');
+  const pi=isPack?PACKS.findIndex(k=>('pack-'+k.id).toLowerCase()===id):PRODUCTS.findIndex(x=>x.id.toLowerCase()===id);
+  if(pi<0)return;
+  const run=++routeRun;
+  if(sheet.classList.contains('open'))closeSheet(true);
+  if(state.f!=='all'||state.q){state.f='all';state.q='';$('#q').value='';markMenu();build()}
+  await wait(first?700:150);if(run!==routeRun)return;
+  const el=document.querySelector(isPack?'.pk[data-p="'+pi+'"]':'.card[data-i="'+pi+'"]');if(!el)return;
+  el.classList.add('in');
+  el.scrollIntoView({behavior:'smooth',block:'center',inline:'center'});
+  await scrollSettled();if(run!==routeRun)return;
+  el.classList.add('spot');
+  await wait(1100);if(run!==routeRun){el.classList.remove('spot');return}
+  el.classList.remove('spot');el.classList.add('tap');
+  const r=document.createElement('i');r.className='rip';el.appendChild(r);
+  await wait(320);
+  el.classList.remove('tap');r.remove();if(run!==routeRun)return;
+  isPack?openPack(pi):openSheet(pi);
+}
+addEventListener('hashchange',()=>{if(location.hash)goToHash(false);else if(sheet.classList.contains('open'))closeSheet(true)});
+if(location.hash)goToHash(true);
 </script>
 </body></html>
